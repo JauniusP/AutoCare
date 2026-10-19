@@ -1,0 +1,8 @@
+$kind: collection
+description: Demonstracinė Postman kolekcija AutoCare ASP.NET Core API. Vykdykite užklausas iš eilės per Collection Runner. Pakeiskite baseUrl, jei jūsų HTTPS prievadas kitoks. Testai naudoja dinaminius ID sukuriamiems automobiliui, priežiūros įrašui ir paslaugai.
+variables:
+  baseUrl: https://localhost:7030
+  carId: "1"
+  createdCarId: ""
+  recordId: ""
+  serviceId: ""

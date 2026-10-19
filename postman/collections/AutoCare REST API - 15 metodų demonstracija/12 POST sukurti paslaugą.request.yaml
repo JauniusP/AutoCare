@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maintenanceRecordId": 1,
+      "name": "Postman demonstracinė paslauga",
+      "description": "Paslaugos įrašas testavimui",
+      "price": 19.99
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Sukurta paslauga grąžinta su ID', function () { const data = pm.response.json(); pm.expect(data.id).to.be.a('number'); pm.collectionVariables.set('serviceId', data.id); });
+      pm.test('HTTP status yra 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 12000

@@ -1,0 +1,26 @@
+$kind: http-request
+description: Prieš vykdant, pre-request scenarijus įrašo į JSON ID, kurį grąžino POST.
+url: "{{baseUrl}}/api/cars/{{createdCarId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "id": 0,
+      "make": "Postman",
+      "model": "DemoCar",
+      "year": 2021,
+      "licensePlate": "PMT001",
+      "vin": "WBA00000000000001",
+      "mileage": 26000
+    }
+scripts:
+  - type: beforeRequest
+    code: const body = JSON.parse(pm.request.body.raw); body.id = Number(pm.collectionVariables.get('createdCarId')); pm.request.body.update(JSON.stringify(body));
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test('HTTP status yra 204', function () { pm.response.to.have.status(204); });
+    language: text/javascript
+order: 4000

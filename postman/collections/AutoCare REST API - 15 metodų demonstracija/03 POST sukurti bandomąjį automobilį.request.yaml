@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "make": "Postman",
+      "model": "DemoCar",
+      "year": 2021,
+      "licensePlate": "PMT001",
+      "vin": "WBA00000000000001",
+      "mileage": 25000
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const suffix = String(Date.now()).slice(-8);
+      const body = JSON.parse(pm.request.body.raw);
+      body.licensePlate = 'PM' + suffix;
+      body.vin = ('WBA' + String(Date.now())).slice(0, 17);
+      pm.request.body.update(JSON.stringify(body));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Sukurtas automobilis grąžintas su ID', function () { const data = pm.response.json(); pm.expect(data.id).to.be.a('number'); pm.collectionVariables.set('createdCarId', data.id); });
+      pm.test('Location antraštė pateikta', function () { pm.expect(pm.response.headers.get('Location')).to.be.ok; });
+      pm.test('HTTP status yra 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 3000

@@ -1,0 +1,150 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>AutoCare</name>
+    </assembly>
+    <members>
+        <member name="M:AutoCare.Controllers.CarsController.GetCars">
+            <summary>
+            Grąžina visų registruotų automobilių sąrašą.
+            </summary>
+            <returns>Automobilių sąrašas.</returns>
+            <response code="200">Automobilių sąrašas grąžintas sėkmingai.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.CarsController.GetCar(System.Int32)">
+            <summary>
+            Grąžina vieną automobilį pagal jo ID.
+            </summary>
+            <param name="id">Automobilio identifikatorius.</param>
+            <response code="200">Automobilis rastas.</response>
+            <response code="404">Automobilis nerastas.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.CarsController.CreateCar(AutoCare.Models.Car)">
+            <summary>
+            Sukuria naują automobilį.
+            </summary>
+            <param name="car">Kuriamo automobilio duomenys.</param>
+            <response code="201">Automobilis sukurtas.</response>
+            <response code="400">Pateikti netinkami duomenys.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.CarsController.UpdateCar(System.Int32,AutoCare.Models.Car)">
+            <summary>
+            Atnaujina esamo automobilio duomenis.
+            </summary>
+            <param name="id">Atnaujinamo automobilio ID.</param>
+            <param name="updatedCar">Nauji automobilio duomenys.</param>
+            <response code="204">Automobilis atnaujintas.</response>
+            <response code="400">URL ir JSON ID nesutampa arba duomenys netinkami.</response>
+            <response code="404">Automobilis nerastas.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.CarsController.DeleteCar(System.Int32)">
+            <summary>
+            Ištrina automobilį pagal jo ID.
+            </summary>
+            <param name="id">Ištrinamo automobilio ID.</param>
+            <response code="204">Automobilis ištrintas.</response>
+            <response code="404">Automobilis nerastas.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.GetCarMaintenanceRecords(System.Int32)">
+            <summary>
+            Grąžina konkretaus automobilio techninės priežiūros ir remonto įrašus.
+            </summary>
+            <param name="carId">Automobilio identifikatorius.</param>
+            <response code="200">Įrašų sąrašas grąžintas sėkmingai.</response>
+            <response code="404">Automobilis nerastas.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.GetMaintenanceRecord(System.Int32)">
+            <summary>
+            Grąžina vieną techninės priežiūros įrašą pagal ID.
+            </summary>
+            <param name="id">Įrašo identifikatorius.</param>
+            <response code="200">Įrašas rastas.</response>
+            <response code="404">Įrašas nerastas.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.CreateMaintenanceRecord(System.Int32,AutoCare.Models.MaintenanceRecord)">
+            <summary>
+            Sukuria naują techninės priežiūros įrašą nurodytam automobiliui.
+            </summary>
+            <param name="carId">Automobilio identifikatorius.</param>
+            <param name="record">Kuriamo įrašo duomenys.</param>
+            <response code="201">Įrašas sukurtas.</response>
+            <response code="400">Pateikti netinkami duomenys.</response>
+            <response code="404">Automobilis nerastas.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.UpdateMaintenanceRecord(System.Int32,AutoCare.Models.MaintenanceRecord)">
+            <summary>
+            Atnaujina esamą techninės priežiūros įrašą.
+            </summary>
+            <param name="id">Atnaujinamo įrašo ID.</param>
+            <param name="updatedRecord">Nauji įrašo duomenys.</param>
+            <response code="204">Įrašas atnaujintas.</response>
+            <response code="400">ID nesutampa arba nurodytas neegzistuojantis automobilis.</response>
+            <response code="404">Įrašas nerastas.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.DeleteMaintenanceRecord(System.Int32)">
+            <summary>
+            Ištrina techninės priežiūros įrašą pagal ID.
+            </summary>
+            <param name="id">Ištrinamo įrašo ID.</param>
+            <response code="204">Įrašas ištrintas.</response>
+            <response code="404">Įrašas nerastas.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.ServicesController.GetServices">
+            <summary>
+            Grąžina visų atliktų paslaugų sąrašą.
+            </summary>
+            <response code="200">Paslaugų sąrašas grąžintas sėkmingai.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.ServicesController.GetService(System.Int32)">
+            <summary>
+            Grąžina vieną atliktą paslaugą pagal ID.
+            </summary>
+            <param name="id">Paslaugos identifikatorius.</param>
+            <response code="200">Paslauga rasta.</response>
+            <response code="404">Paslauga nerasta.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.ServicesController.CreateService(AutoCare.Models.Service)">
+            <summary>
+            Sukuria naują atliktos paslaugos įrašą.
+            </summary>
+            <param name="service">Kuriamos paslaugos duomenys.</param>
+            <response code="201">Paslauga sukurta.</response>
+            <response code="400">Nurodytas neegzistuojantis priežiūros įrašas arba netinkami duomenys.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.ServicesController.UpdateService(System.Int32,AutoCare.Models.Service)">
+            <summary>
+            Atnaujina esamą atliktos paslaugos įrašą.
+            </summary>
+            <param name="id">Atnaujinamos paslaugos ID.</param>
+            <param name="updatedService">Nauji paslaugos duomenys.</param>
+            <response code="204">Paslauga atnaujinta.</response>
+            <response code="400">ID nesutampa arba priežiūros įrašas neegzistuoja.</response>
+            <response code="404">Paslauga nerasta.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.ServicesController.DeleteService(System.Int32)">
+            <summary>
+            Ištrina atliktos paslaugos įrašą pagal ID.
+            </summary>
+            <param name="id">Ištrinamos paslaugos ID.</param>
+            <response code="204">Paslauga ištrinta.</response>
+            <response code="404">Paslauga nerasta.</response>
+        </member>
+        <member name="T:AutoCare.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:AutoCare.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:AutoCare.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:AutoCare.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+    </members>
+</doc>
