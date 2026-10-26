@@ -1,0 +1,11 @@
+$kind: http-request
+name: GET /api/cars/{id} - newly created car
+url: "{{baseUrl}}/api/cars/{{createdCarId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200 OK',()=>pm.response.to.have.status(200));
+      pm.test('Created car can be retrieved',()=>pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('createdCarId'))));
+    language: text/javascript
+order: 6000

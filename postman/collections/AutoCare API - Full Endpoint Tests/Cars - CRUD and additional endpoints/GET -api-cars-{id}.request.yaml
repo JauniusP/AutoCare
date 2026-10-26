@@ -1,0 +1,13 @@
+$kind: http-request
+name: GET /api/cars/{id}
+description: Automobilio ID nustatomas iš pirmo sąrašo testo.
+url: "{{baseUrl}}/api/cars/{{carId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200 OK',()=>pm.response.to.have.status(200));
+      const b=pm.response.json();
+      pm.test('Returned car ID matches',()=>pm.expect(b.id).to.eql(Number(pm.collectionVariables.get('carId'))));
+    language: text/javascript
+order: 3000

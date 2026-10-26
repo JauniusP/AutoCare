@@ -1,0 +1,21 @@
+$kind: http-request
+name: PUT /api/maintenance-records/{id} - update created record
+url: "{{baseUrl}}/api/maintenance-records/{{createdRecordId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "id": {{createdRecordId}},
+      "carId": {{createdCarId}},
+      "date": "2026-10-20T00:00:00Z",
+      "mileage": 106000,
+      "description": "Updated Postman test record"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('204 No Content',()=>pm.response.to.have.status(204));
+    language: text/javascript
+order: 5000

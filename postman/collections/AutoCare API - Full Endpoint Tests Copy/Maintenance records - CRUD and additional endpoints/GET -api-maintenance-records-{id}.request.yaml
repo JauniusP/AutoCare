@@ -1,0 +1,11 @@
+$kind: http-request
+name: GET /api/maintenance-records/{id}
+url: "{{baseUrl}}/api/maintenance-records/{{recordId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200 OK',()=>pm.response.to.have.status(200));
+      pm.test('ID matches',()=>pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('recordId'))));
+    language: text/javascript
+order: 2000

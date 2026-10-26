@@ -1,0 +1,23 @@
+$kind: http-request
+name: PUT /api/cars/{id} - update created car
+url: "{{baseUrl}}/api/cars/{{createdCarId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "id": {{createdCarId}},
+      "make": "TestBrandUpdated",
+      "model": "TestModelUpdated",
+      "year": 2021,
+      "licensePlate": "TU{{runSuffix}}",
+      "vin": "UPVIN{{runSuffix}}",
+      "mileage": 101000
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('204 No Content',()=>pm.response.to.have.status(204));
+    language: text/javascript
+order: 7000

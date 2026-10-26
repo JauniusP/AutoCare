@@ -146,4 +146,4 @@ OpenAPI specifikacija pateikiama per Swagger UI. Joje aprašyti API maršrutai, 
 
 ## 11. Versijų kontrolė
 
-Projekto kodas ir dokumentacija saugomi Git versijų kontrolės sistemoje. Nuotolinės saugyklos adresas: **https://github.com/JauniusP/AutoCare**.
+Projekto kodas ir dokumentacija saugomi Git versijų kontrolės sistemoje. Nuotolinės saugyklos adresas: **[https://github.com/JauniusP/AutoCare]**.

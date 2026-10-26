@@ -1,0 +1,9 @@
+$kind: http-request
+name: DELETE /api/cars/{id} - nonexistent returns 404
+url: "{{baseUrl}}/api/cars/999999"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: pm.test('404 Not Found',()=>pm.response.to.have.status(404));
+    language: text/javascript
+order: 9000

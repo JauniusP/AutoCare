@@ -1,0 +1,15 @@
+$kind: http-request
+name: GET /api/services - filter by price
+url: "{{baseUrl}}/api/services?minPrice=20&maxPrice=100"
+method: GET
+queryParams:
+  minPrice: "20"
+  maxPrice: "100"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200 OK',()=>pm.response.to.have.status(200));
+      const b=pm.response.json();
+      pm.test('Prices in range',()=>b.items.forEach(s=>{pm.expect(s.price).to.be.at.least(20);pm.expect(s.price).to.be.at.most(100);}));
+    language: text/javascript
+order: 3000

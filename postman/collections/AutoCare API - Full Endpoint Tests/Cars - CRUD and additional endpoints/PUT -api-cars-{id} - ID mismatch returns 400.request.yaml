@@ -1,0 +1,23 @@
+$kind: http-request
+name: PUT /api/cars/{id} - ID mismatch returns 400
+url: "{{baseUrl}}/api/cars/{{createdCarId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "id": 999999,
+      "make": "Test",
+      "model": "Test",
+      "year": 2020,
+      "licensePlate": "BAD999",
+      "vin": "BADVIN1234567890",
+      "mileage": 100
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('400 Bad Request',()=>pm.response.to.have.status(400));
+    language: text/javascript
+order: 8000

@@ -18,19 +18,58 @@ public class CarsController : ControllerBase
     }
 
     /// <summary>
-    /// Grąžina visų registruotų automobilių sąrašą.
+    /// Grąžina automobilių sąrašą su puslapiavimu ir filtravimu.
     /// </summary>
-    /// <returns>Automobilių sąrašas.</returns>
-    /// <response code="200">Automobilių sąrašas grąžintas sėkmingai.</response>
+    /// <param name="page">Puslapio numeris, pradedant nuo 1.</param>
+    /// <param name="pageSize">Įrašų skaičius puslapyje (1–100).</param>
+    /// <param name="make">Pasirenkamas gamintojo filtras.</param>
+    /// <param name="model">Pasirenkamas modelio filtras.</param>
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<Car>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IEnumerable<Car>>> GetCars()
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<object>> GetCars(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? make = null,
+        [FromQuery] string? model = null)
     {
-        var cars = await _context.Cars
-            .AsNoTracking()
+        if (page < 1 || pageSize < 1 || pageSize > 100)
+        {
+            return BadRequest(new
+            {
+                message = "page turi būti bent 1, o pageSize turi būti nuo 1 iki 100."
+            });
+        }
+
+        var query = _context.Cars.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(make))
+        {
+            query = query.Where(car =>
+                car.Make.ToLower().Contains(make.Trim().ToLower()));
+        }
+
+        if (!string.IsNullOrWhiteSpace(model))
+        {
+            query = query.Where(car =>
+                car.Model.ToLower().Contains(model.Trim().ToLower()));
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var cars = await query
+            .OrderBy(car => car.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
 
-        return Ok(cars);
+        return Ok(new
+        {
+            page,
+            pageSize,
+            totalCount,
+            totalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+            items = cars
+        });
     }
 
     /// <summary>
@@ -54,6 +93,87 @@ public class CarsController : ControllerBase
         return Ok(car);
     }
 
+
+    /// <summary>
+    /// Grąžina automobilį kartu su jo priežiūros įrašais ir atliktomis paslaugomis.
+    /// Atsakyme pateikiamos ir susijusių resursų hipermedijos nuorodos.
+    /// </summary>
+    /// <param name="id">Automobilio identifikatorius.</param>
+    /// <response code="200">Automobilio istorija grąžinta sėkmingai.</response>
+    /// <response code="404">Automobilis nerastas.</response>
+    [HttpGet("{id:int}/history")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<object>> GetCarHistory(int id)
+    {
+        var car = await _context.Cars
+            .AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new
+            {
+                c.Id,
+                c.Make,
+                c.Model,
+                c.Year,
+                c.LicensePlate,
+                c.Vin,
+                c.Mileage
+            })
+            .FirstOrDefaultAsync();
+
+        if (car is null)
+            return NotFound("Automobilis nerastas.");
+
+        var records = await _context.MaintenanceRecords
+            .AsNoTracking()
+            .Where(r => r.CarId == id)
+            .OrderByDescending(r => r.Date)
+            .Select(r => new
+            {
+                r.Id,
+                r.CarId,
+                r.Date,
+                r.Mileage,
+                r.Description,
+                Services = _context.Services
+                    .AsNoTracking()
+                    .Where(s => s.MaintenanceRecordId == r.Id)
+                    .OrderBy(s => s.Id)
+                    .Select(s => new
+                    {
+                        s.Id,
+                        s.MaintenanceRecordId,
+                        s.Name,
+                        s.Description,
+                        s.Price
+                    })
+                    .ToList(),
+                Links = new
+                {
+                    Self = $"/api/maintenance-records/{r.Id}",
+                    Services = $"/api/cars/{id}/maintenance-records/{r.Id}/services"
+                }
+            })
+            .ToListAsync();
+
+        return Ok(new
+        {
+            Data = new
+            {
+                Car = car,
+                MaintenanceRecords = records
+            },
+            Links = new
+            {
+                Self = $"/api/cars/{id}",
+                History = $"/api/cars/{id}/history",
+                MaintenanceRecords = $"/api/cars/{id}/maintenance-records"
+            }
+        });
+    }
+
+
+
     /// <summary>
     /// Sukuria naują automobilį.
     /// </summary>
@@ -68,10 +188,7 @@ public class CarsController : ControllerBase
         _context.Cars.Add(car);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(
-            nameof(GetCar),
-            new { id = car.Id },
-            car);
+        return CreatedAtAction(nameof(GetCar), new { id = car.Id }, car);
     }
 
     /// <summary>

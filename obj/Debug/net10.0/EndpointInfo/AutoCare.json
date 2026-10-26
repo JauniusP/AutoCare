@@ -10,36 +10,48 @@
         "tags": [
           "Cars"
         ],
-        "summary": "Grąžina visų registruotų automobilių sąrašą.",
+        "summary": "Grąžina automobilių sąrašą su puslapiavimu ir filtravimu.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Puslapio numeris, pradedant nuo 1.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Įrašų skaičius puslapyje (1–100).",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "make",
+            "in": "query",
+            "description": "Pasirenkamas gamintojo filtras.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "description": "Pasirenkamas modelio filtras.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Automobilių sąrašas grąžintas sėkmingai.",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Car"
-                  }
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Car"
-                  }
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Car"
-                  }
-                }
-              }
-            }
+            "description": "OK"
           }
         }
       },
@@ -300,15 +312,15 @@
         }
       }
     },
-    "/api/cars/{carId}/maintenance-records": {
+    "/api/cars/{id}/history": {
       "get": {
         "tags": [
-          "MaintenanceRecords"
+          "Cars"
         ],
-        "summary": "Grąžina konkretaus automobilio techninės priežiūros ir remonto įrašus.",
+        "summary": "Grąžina automobilį kartu su jo priežiūros įrašais ir atliktomis paslaugomis.\r\nAtsakyme pateikiamos ir susijusių resursų hipermedijos nuorodos.",
         "parameters": [
           {
-            "name": "carId",
+            "name": "id",
             "in": "path",
             "description": "Automobilio identifikatorius.",
             "required": true,
@@ -320,30 +332,125 @@
         ],
         "responses": {
           "200": {
-            "description": "Įrašų sąrašas grąžintas sėkmingai.",
+            "description": "Automobilio istorija grąžinta sėkmingai."
+          },
+          "404": {
+            "description": "Automobilis nerastas.",
             "content": {
               "text/plain": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MaintenanceRecord"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MaintenanceRecord"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
               "text/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MaintenanceRecord"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cars/{carId}/maintenance-records": {
+      "get": {
+        "tags": [
+          "MaintenanceRecords"
+        ],
+        "summary": "Grąžina konkretaus automobilio priežiūros ir remonto įrašus\r\nsu puslapiavimu ir filtravimu.",
+        "parameters": [
+          {
+            "name": "carId",
+            "in": "path",
+            "description": "Automobilio identifikatorius.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Puslapio numeris, pradedant nuo 1.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Įrašų skaičius puslapyje (1–100).",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "fromDate",
+            "in": "query",
+            "description": "Neprivaloma pradžios data.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "toDate",
+            "in": "query",
+            "description": "Neprivaloma pabaigos data.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "minMileage",
+            "in": "query",
+            "description": "Minimali automobilio rida.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "maxMileage",
+            "in": "query",
+            "description": "Maksimali automobilio rida.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Įrašų sąrašas grąžintas sėkmingai."
+          },
+          "400": {
+            "description": "Neteisingi puslapiavimo arba filtro parametrai.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -450,6 +557,87 @@
           },
           "404": {
             "description": "Automobilis nerastas.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cars/{carId}/maintenance-records/{recordId}/services": {
+      "get": {
+        "tags": [
+          "MaintenanceRecords"
+        ],
+        "summary": "Grąžina konkretaus automobilio konkretaus priežiūros įrašo paslaugas.",
+        "parameters": [
+          {
+            "name": "carId",
+            "in": "path",
+            "description": "Automobilio identifikatorius.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "recordId",
+            "in": "path",
+            "description": "Techninės priežiūros įrašo identifikatorius.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paslaugos grąžintos sėkmingai.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Service"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Service"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Service"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automobilis arba jam priklausantis įrašas nerastas.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -664,33 +852,75 @@
         "tags": [
           "Services"
         ],
-        "summary": "Grąžina visų atliktų paslaugų sąrašą.",
+        "summary": "Grąžina paslaugų sąrašą su puslapiavimu ir filtravimu.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Puslapio numeris, pradedant nuo 1.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Įrašų skaičius puslapyje (1–100).",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Pasirenkamas paslaugos pavadinimo filtras.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minPrice",
+            "in": "query",
+            "description": "Minimali paslaugos kaina.",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "description": "Maksimali paslaugos kaina.",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Paslaugų sąrašas grąžintas sėkmingai.",
+            "description": "Paslaugų sąrašas grąžintas sėkmingai."
+          },
+          "400": {
+            "description": "Netinkami puslapiavimo arba kainos parametrai.",
             "content": {
               "text/plain": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Service"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Service"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
               "text/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Service"
-                  }
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }

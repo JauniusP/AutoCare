@@ -1,0 +1,13 @@
+$kind: http-request
+name: GET /api/cars/{id}/history - composite resource and links
+url: "{{baseUrl}}/api/cars/{{carId}}/history"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200 OK',()=>pm.response.to.have.status(200));
+      const b=pm.response.json();
+      pm.test('Contains car, records, and links',()=>{pm.expect(b.data.car.id).to.eql(Number(pm.collectionVariables.get('carId')));pm.expect(b.data.maintenanceRecords).to.be.an('array');pm.expect(b.links.self).to.be.a('string');pm.expect(b.links.history).to.be.a('string');pm.expect(b.links.maintenanceRecords).to.be.a('string');});
+      if(b.data.maintenanceRecords.length)pm.collectionVariables.set('recordId',b.data.maintenanceRecords[0].id);
+    language: text/javascript
+order: 4000

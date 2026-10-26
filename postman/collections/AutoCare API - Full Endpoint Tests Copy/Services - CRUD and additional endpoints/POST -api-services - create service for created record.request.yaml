@@ -1,0 +1,24 @@
+$kind: http-request
+name: POST /api/services - create service for created record
+url: "{{baseUrl}}/api/services"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maintenanceRecordId": 14,
+      "name": "Postman test service",
+      "description": "Test service description",
+      "price": 25.50
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201 Created',()=>pm.response.to.have.status(201));
+      const b=pm.response.json();
+      pm.test('Created service has ID',()=>pm.expect(b.id).to.be.a('number'));
+      pm.collectionVariables.set('createdServiceId',b.id);
+    language: text/javascript
+order: 5000

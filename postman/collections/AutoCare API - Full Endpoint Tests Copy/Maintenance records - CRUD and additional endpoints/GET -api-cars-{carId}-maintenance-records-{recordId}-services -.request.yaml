@@ -1,0 +1,13 @@
+$kind: http-request
+name: GET /api/cars/{carId}/maintenance-records/{recordId}/services - hierarchical route
+url: "{{baseUrl}}/api/cars/{{carId}}/maintenance-records/{{recordId}}/services"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200 OK',()=>pm.response.to.have.status(200));
+      const b=pm.response.json();
+      pm.test('Response is an array',()=>pm.expect(b).to.be.an('array'));
+      pm.test('Each service belongs to record',()=>b.forEach(s=>pm.expect(s.maintenanceRecordId).to.eql(Number(pm.collectionVariables.get('recordId')))));
+    language: text/javascript
+order: 4000

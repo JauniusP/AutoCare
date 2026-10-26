@@ -17,20 +17,86 @@ public class ServicesController : ControllerBase
         _context = context;
     }
 
+
     /// <summary>
-    /// Grąžina visų atliktų paslaugų sąrašą.
+    /// Grąžina paslaugų sąrašą su puslapiavimu ir filtravimu.
     /// </summary>
+    /// <param name="page">Puslapio numeris, pradedant nuo 1.</param>
+    /// <param name="pageSize">Įrašų skaičius puslapyje (1–100).</param>
+    /// <param name="name">Pasirenkamas paslaugos pavadinimo filtras.</param>
+    /// <param name="minPrice">Minimali paslaugos kaina.</param>
+    /// <param name="maxPrice">Maksimali paslaugos kaina.</param>
     /// <response code="200">Paslaugų sąrašas grąžintas sėkmingai.</response>
+    /// <response code="400">Netinkami puslapiavimo arba kainos parametrai.</response>
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<Service>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IEnumerable<Service>>> GetServices()
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<object>> GetServices(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? name = null,
+        [FromQuery] decimal? minPrice = null,
+        [FromQuery] decimal? maxPrice = null)
     {
-        var services = await _context.Services
+        if (page < 1 || pageSize < 1 || pageSize > 100)
+        {
+            return BadRequest(new
+            {
+                message = "page turi būti bent 1, o pageSize turi būti nuo 1 iki 100."
+            });
+        }
+
+        if (minPrice < 0 || maxPrice < 0 ||
+            (minPrice.HasValue && maxPrice.HasValue &&
+             minPrice.Value > maxPrice.Value))
+        {
+            return BadRequest(new
+            {
+                message = "Kainos turi būti neneigiamos, o minPrice negali viršyti maxPrice."
+            });
+        }
+
+        var query = _context.Services
             .AsNoTracking()
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            var searchName = name.Trim().ToLower();
+
+            query = query.Where(service =>
+                service.Name.ToLower().Contains(searchName));
+        }
+
+        if (minPrice.HasValue)
+        {
+            query = query.Where(service => service.Price >= minPrice.Value);
+        }
+
+        if (maxPrice.HasValue)
+        {
+            query = query.Where(service => service.Price <= maxPrice.Value);
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var services = await query
+            .OrderBy(service => service.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
 
-        return Ok(services);
+        return Ok(new
+        {
+            page,
+            pageSize,
+            totalCount,
+            totalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+            filters = new { name, minPrice, maxPrice },
+            items = services
+        });
     }
+
 
     /// <summary>
     /// Grąžina vieną atliktą paslaugą pagal ID.

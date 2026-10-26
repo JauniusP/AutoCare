@@ -1,0 +1,23 @@
+$kind: http-request
+name: POST /api/cars/{carId}/maintenance-records - create
+url: "{{baseUrl}}/api/cars/{{createdCarId}}/maintenance-records"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "date": "2026-10-20T00:00:00Z",
+      "mileage": 105000,
+      "description": "Postman test maintenance record"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201 Created',()=>pm.response.to.have.status(201));
+      const b=pm.response.json();
+      pm.test('Created record has ID',()=>pm.expect(b.id).to.be.a('number'));
+      pm.collectionVariables.set('createdRecordId',b.id);
+    language: text/javascript
+order: 3000

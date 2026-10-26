@@ -4,12 +4,14 @@
         <name>AutoCare</name>
     </assembly>
     <members>
-        <member name="M:AutoCare.Controllers.CarsController.GetCars">
+        <member name="M:AutoCare.Controllers.CarsController.GetCars(System.Int32,System.Int32,System.String,System.String)">
             <summary>
-            Grąžina visų registruotų automobilių sąrašą.
+            Grąžina automobilių sąrašą su puslapiavimu ir filtravimu.
             </summary>
-            <returns>Automobilių sąrašas.</returns>
-            <response code="200">Automobilių sąrašas grąžintas sėkmingai.</response>
+            <param name="page">Puslapio numeris, pradedant nuo 1.</param>
+            <param name="pageSize">Įrašų skaičius puslapyje (1–100).</param>
+            <param name="make">Pasirenkamas gamintojo filtras.</param>
+            <param name="model">Pasirenkamas modelio filtras.</param>
         </member>
         <member name="M:AutoCare.Controllers.CarsController.GetCar(System.Int32)">
             <summary>
@@ -17,6 +19,15 @@
             </summary>
             <param name="id">Automobilio identifikatorius.</param>
             <response code="200">Automobilis rastas.</response>
+            <response code="404">Automobilis nerastas.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.CarsController.GetCarHistory(System.Int32)">
+            <summary>
+            Grąžina automobilį kartu su jo priežiūros įrašais ir atliktomis paslaugomis.
+            Atsakyme pateikiamos ir susijusių resursų hipermedijos nuorodos.
+            </summary>
+            <param name="id">Automobilio identifikatorius.</param>
+            <response code="200">Automobilio istorija grąžinta sėkmingai.</response>
             <response code="404">Automobilis nerastas.</response>
         </member>
         <member name="M:AutoCare.Controllers.CarsController.CreateCar(AutoCare.Models.Car)">
@@ -45,13 +56,30 @@
             <response code="204">Automobilis ištrintas.</response>
             <response code="404">Automobilis nerastas.</response>
         </member>
-        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.GetCarMaintenanceRecords(System.Int32)">
+        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.GetCarMaintenanceRecords(System.Int32,System.Int32,System.Int32,System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.Nullable{System.Int32},System.Nullable{System.Int32})">
             <summary>
-            Grąžina konkretaus automobilio techninės priežiūros ir remonto įrašus.
+            Grąžina konkretaus automobilio priežiūros ir remonto įrašus
+            su puslapiavimu ir filtravimu.
             </summary>
             <param name="carId">Automobilio identifikatorius.</param>
+            <param name="page">Puslapio numeris, pradedant nuo 1.</param>
+            <param name="pageSize">Įrašų skaičius puslapyje (1–100).</param>
+            <param name="fromDate">Neprivaloma pradžios data.</param>
+            <param name="toDate">Neprivaloma pabaigos data.</param>
+            <param name="minMileage">Minimali automobilio rida.</param>
+            <param name="maxMileage">Maksimali automobilio rida.</param>
             <response code="200">Įrašų sąrašas grąžintas sėkmingai.</response>
+            <response code="400">Neteisingi puslapiavimo arba filtro parametrai.</response>
             <response code="404">Automobilis nerastas.</response>
+        </member>
+        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.GetRecordServices(System.Int32,System.Int32)">
+            <summary>
+            Grąžina konkretaus automobilio konkretaus priežiūros įrašo paslaugas.
+            </summary>
+            <param name="carId">Automobilio identifikatorius.</param>
+            <param name="recordId">Techninės priežiūros įrašo identifikatorius.</param>
+            <response code="200">Paslaugos grąžintos sėkmingai.</response>
+            <response code="404">Automobilis arba jam priklausantis įrašas nerastas.</response>
         </member>
         <member name="M:AutoCare.Controllers.MaintenanceRecordsController.GetMaintenanceRecord(System.Int32)">
             <summary>
@@ -89,11 +117,17 @@
             <response code="204">Įrašas ištrintas.</response>
             <response code="404">Įrašas nerastas.</response>
         </member>
-        <member name="M:AutoCare.Controllers.ServicesController.GetServices">
+        <member name="M:AutoCare.Controllers.ServicesController.GetServices(System.Int32,System.Int32,System.String,System.Nullable{System.Decimal},System.Nullable{System.Decimal})">
             <summary>
-            Grąžina visų atliktų paslaugų sąrašą.
+            Grąžina paslaugų sąrašą su puslapiavimu ir filtravimu.
             </summary>
+            <param name="page">Puslapio numeris, pradedant nuo 1.</param>
+            <param name="pageSize">Įrašų skaičius puslapyje (1–100).</param>
+            <param name="name">Pasirenkamas paslaugos pavadinimo filtras.</param>
+            <param name="minPrice">Minimali paslaugos kaina.</param>
+            <param name="maxPrice">Maksimali paslaugos kaina.</param>
             <response code="200">Paslaugų sąrašas grąžintas sėkmingai.</response>
+            <response code="400">Netinkami puslapiavimo arba kainos parametrai.</response>
         </member>
         <member name="M:AutoCare.Controllers.ServicesController.GetService(System.Int32)">
             <summary>

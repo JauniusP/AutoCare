@@ -1,0 +1,10 @@
+$kind: collection
+description: "Pilnas AutoCare API testų rinkinys: pagrindiniai CRUD endpoint'ai, papildomi puslapiavimo/filtravimo/history/hierarchiniai endpoint'ai, teigiamų ir neigiamų atsakymų patikra. Paleisk su veikiančia API."
+variables:
+  baseUrl: https://localhost:7030
+  carId: "12"
+  recordId: "20"
+  serviceId: "37"
+  createdCarId: ""
+  createdRecordId: ""
+  createdServiceId: ""

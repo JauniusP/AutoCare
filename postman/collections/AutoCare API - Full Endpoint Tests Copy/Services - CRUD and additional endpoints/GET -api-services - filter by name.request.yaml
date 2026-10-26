@@ -1,0 +1,15 @@
+$kind: http-request
+name: GET /api/services - filter by name
+url: "{{baseUrl}}/api/services?name=alyvos"
+method: GET
+queryParams:
+  name: alyvos
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200 OK',()=>pm.response.to.have.status(200));
+      const b=pm.response.json();
+      pm.test('Items array exists',()=>pm.expect(b.items).to.be.an('array'));
+      pm.test('Every result matches filter',()=>b.items.forEach(s=>pm.expect(s.name.toLowerCase()).to.include('alyvos')));
+    language: text/javascript
+order: 2000

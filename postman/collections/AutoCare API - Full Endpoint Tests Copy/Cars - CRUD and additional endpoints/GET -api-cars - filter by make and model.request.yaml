@@ -1,0 +1,16 @@
+$kind: http-request
+name: GET /api/cars - filter by make and model
+url: "{{baseUrl}}/api/cars?make=Audi&model=A4"
+method: GET
+queryParams:
+  make: Audi
+  model: A4
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200 OK',()=>pm.response.to.have.status(200));
+      const b=pm.response.json();
+      pm.test('Items array exists',()=>pm.expect(b.items).to.be.an('array'));
+      pm.test('Results match supplied filters',()=>b.items.forEach(c=>{pm.expect(c.make.toLowerCase()).to.include('audi');pm.expect(c.model.toLowerCase()).to.include('a4');}));
+    language: text/javascript
+order: 2000

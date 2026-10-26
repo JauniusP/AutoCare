@@ -6,6 +6,11 @@ localResources:
   specs:
     - ../obj/Debug/net10.0/EndpointInfo/AutoCare.json
 
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
 cloudResources:
   collections:
     ../postman/collections/AutoCare REST API - 15 metodų demonstracija: 1124dae7-943f-47d4-9d9c-041f92f6b1f8
+    ../postman/collections/AutoCare API - Tests: 47a7ef2f-a85e-4eb0-a68c-2a8bf1f566b6
+    ../postman/collections/AutoCare API - Full Endpoint Tests Copy: a7c36b58-52ee-43d4-b997-8a0e3a936d48
+    ../postman/collections/AutoCare API - Full Endpoint Tests: 0ae7689c-899a-4aa5-859f-67dd840a49b4
