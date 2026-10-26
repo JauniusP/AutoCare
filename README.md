@@ -119,15 +119,14 @@ Paleidimo metu duomenų bazė užpildoma pradiniais pavyzdiniais duomenimis, jei
 
 API galima testuoti naudojant Swagger UI arba Postman.
 
-Projekte paruošta Postman kolekcija, apimanti visus 15 API metodų ir papildomus testus, skirtus patikrinti klaidų apdorojimą bei HTTP atsakymų kodus.
+Paruošta Postman kolekcija apima visus 15 pagrindinių API metodų ir papildomus testus, skirtus patikrinti klaidų apdorojimą bei HTTP atsakymų kodus.
 
 Paskutinio testavimo metu gauti rezultatai:
 
-- 21 sėkmingas testas;
-- 0 nesėkmingų testų;
-- vykdymo trukmė – apie 4,1 sekundės.
+- **48 sėkmingi patikrinimai (passed);**
+- **0 nesėkmingų patikrinimų (failed).**
 
-Testavimo metu tikrinami sėkmingi duomenų gavimo, kūrimo, atnaujinimo ir ištrynimo atvejai, taip pat neegzistuojančių išteklių ir netinkamų duomenų apdorojimas.
+Testavimo metu tikrinami duomenų gavimo, kūrimo, atnaujinimo ir ištrynimo atvejai, taip pat neegzistuojančių išteklių ir netinkamų duomenų apdorojimas.
 
 ## 9. API dokumentacija
 
