@@ -61,21 +61,20 @@
         ],
         "summary": "Sukuria naują automobilį.",
         "requestBody": {
-          "description": "Kuriamo automobilio duomenys.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Car"
+                "$ref": "#/components/schemas/CarWriteDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Car"
+                "$ref": "#/components/schemas/CarWriteDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/Car"
+                "$ref": "#/components/schemas/CarWriteDto"
               }
             }
           }
@@ -203,21 +202,20 @@
           }
         ],
         "requestBody": {
-          "description": "Nauji automobilio duomenys.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Car"
+                "$ref": "#/components/schemas/CarWriteDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Car"
+                "$ref": "#/components/schemas/CarWriteDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/Car"
+                "$ref": "#/components/schemas/CarWriteDto"
               }
             }
           }
@@ -495,21 +493,20 @@
           }
         ],
         "requestBody": {
-          "description": "Kuriamo įrašo duomenys.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MaintenanceRecord"
+                "$ref": "#/components/schemas/MaintenanceRecordCreateDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/MaintenanceRecord"
+                "$ref": "#/components/schemas/MaintenanceRecordCreateDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/MaintenanceRecord"
+                "$ref": "#/components/schemas/MaintenanceRecordCreateDto"
               }
             }
           }
@@ -738,21 +735,20 @@
           }
         ],
         "requestBody": {
-          "description": "Nauji įrašo duomenys.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MaintenanceRecord"
+                "$ref": "#/components/schemas/MaintenanceRecordUpdateDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/MaintenanceRecord"
+                "$ref": "#/components/schemas/MaintenanceRecordUpdateDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/MaintenanceRecord"
+                "$ref": "#/components/schemas/MaintenanceRecordUpdateDto"
               }
             }
           }
@@ -933,21 +929,20 @@
         ],
         "summary": "Sukuria naują atliktos paslaugos įrašą.",
         "requestBody": {
-          "description": "Kuriamos paslaugos duomenys.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Service"
+                "$ref": "#/components/schemas/ServiceWriteDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Service"
+                "$ref": "#/components/schemas/ServiceWriteDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/Service"
+                "$ref": "#/components/schemas/ServiceWriteDto"
               }
             }
           }
@@ -1075,21 +1070,20 @@
           }
         ],
         "requestBody": {
-          "description": "Nauji paslaugos duomenys.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Service"
+                "$ref": "#/components/schemas/ServiceWriteDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Service"
+                "$ref": "#/components/schemas/ServiceWriteDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/Service"
+                "$ref": "#/components/schemas/ServiceWriteDto"
               }
             }
           }
@@ -1242,6 +1236,51 @@
         },
         "additionalProperties": false
       },
+      "CarWriteDto": {
+        "required": [
+          "licensePlate",
+          "make",
+          "model"
+        ],
+        "type": "object",
+        "properties": {
+          "make": {
+            "maxLength": 60,
+            "minLength": 0,
+            "type": "string"
+          },
+          "model": {
+            "maxLength": 60,
+            "minLength": 0,
+            "type": "string"
+          },
+          "year": {
+            "maximum": 2100,
+            "minimum": 1886,
+            "type": "integer",
+            "format": "int32"
+          },
+          "licensePlate": {
+            "maxLength": 16,
+            "minLength": 0,
+            "type": "string"
+          },
+          "vin": {
+            "maxLength": 17,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "mileage": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Duomenys, reikalingi automobiliui sukurti arba atnaujinti."
+      },
       "MaintenanceRecord": {
         "required": [
           "carId",
@@ -1285,6 +1324,63 @@
           }
         },
         "additionalProperties": false
+      },
+      "MaintenanceRecordCreateDto": {
+        "required": [
+          "date",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mileage": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MaintenanceRecordUpdateDto": {
+        "required": [
+          "date",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "carId": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "mileage": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Duomenys esamam priežiūros įrašui atnaujinti."
       },
       "ProblemDetails": {
         "type": "object",
@@ -1350,6 +1446,39 @@
           }
         },
         "additionalProperties": false
+      },
+      "ServiceWriteDto": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "maintenanceRecordId": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "price": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Duomenys paslaugai sukurti arba atnaujinti."
       }
     }
   },

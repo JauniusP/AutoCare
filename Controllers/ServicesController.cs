@@ -1,6 +1,7 @@
 ﻿
 using AutoCare.Data;
 using AutoCare.Models;
+using AutoCare.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -57,33 +58,46 @@ public class ServicesController : ControllerBase
         }
 
         var query = _context.Services
-            .AsNoTracking()
-            .AsQueryable();
+            .AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(name))
         {
             var searchName = name.Trim().ToLower();
 
-            query = query.Where(service =>
-                service.Name.ToLower().Contains(searchName));
+            query = query.Where(s =>
+                s.Name.ToLower().Contains(searchName));
         }
 
         if (minPrice.HasValue)
-        {
-            query = query.Where(service => service.Price >= minPrice.Value);
-        }
+            query = query.Where(s => s.Price >= minPrice.Value);
 
         if (maxPrice.HasValue)
-        {
-            query = query.Where(service => service.Price <= maxPrice.Value);
-        }
+            query = query.Where(s => s.Price <= maxPrice.Value);
 
         var totalCount = await query.CountAsync();
 
         var services = await query
-            .OrderBy(service => service.Id)
+            .OrderBy(s => s.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
+            .Select(s => new ServiceResponseDto
+            {
+                Id = s.Id,
+                MaintenanceRecordId = s.MaintenanceRecordId,
+                Name = s.Name,
+                Description = s.Description,
+                Price = s.Price,
+                MaintenanceRecord = s.MaintenanceRecord == null
+                    ? null
+                    : new MaintenanceRecordSummaryDto
+                    {
+                        Id = s.MaintenanceRecord.Id,
+                        CarId = s.MaintenanceRecord.CarId,
+                        Date = s.MaintenanceRecord.Date,
+                        Mileage = s.MaintenanceRecord.Mileage,
+                        Description = s.MaintenanceRecord.Description
+                    }
+            })
             .ToListAsync();
 
         return Ok(new
@@ -91,7 +105,8 @@ public class ServicesController : ControllerBase
             page,
             pageSize,
             totalCount,
-            totalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+            totalPages = (int)Math.Ceiling(
+                totalCount / (double)pageSize),
             filters = new { name, minPrice, maxPrice },
             items = services
         });
@@ -107,14 +122,36 @@ public class ServicesController : ControllerBase
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(Service), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<Service>> GetService(int id)
+    public async Task<ActionResult<ServiceResponseDto>> GetService(int id)
     {
         var service = await _context.Services
             .AsNoTracking()
-            .FirstOrDefaultAsync(s => s.Id == id);
+            .Where(s => s.Id == id)
+            .Select(s => new ServiceResponseDto
+            {
+                Id = s.Id,
+                MaintenanceRecordId = s.MaintenanceRecordId,
+                Name = s.Name,
+                Description = s.Description,
+                Price = s.Price,
+                MaintenanceRecord = s.MaintenanceRecord == null
+                    ? null
+                    : new MaintenanceRecordSummaryDto
+                    {
+                        Id = s.MaintenanceRecord.Id,
+                        CarId = s.MaintenanceRecord.CarId,
+                        Date = s.MaintenanceRecord.Date,
+                        Mileage = s.MaintenanceRecord.Mileage,
+                        Description = s.MaintenanceRecord.Description
+                    }
+            })
+            .FirstOrDefaultAsync();
 
-        if (service is null)
-            return NotFound();
+        if (service == null)
+        {
+            return NotFound(
+                $"Paslauga su ID {id} nerasta.");
+        }
 
         return Ok(service);
     }
@@ -128,15 +165,22 @@ public class ServicesController : ControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(Service), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<Service>> CreateService(Service service)
+    public async Task<ActionResult<Service>> CreateService(
+    ServiceWriteDto dto)
     {
         var recordExists = await _context.MaintenanceRecords
-            .AnyAsync(r => r.Id == service.MaintenanceRecordId);
+            .AnyAsync(r => r.Id == dto.MaintenanceRecordId);
 
         if (!recordExists)
             return BadRequest("Nurodytas priežiūros įrašas neegzistuoja.");
 
-        service.Id = 0;
+        var service = new Service
+        {
+            MaintenanceRecordId = dto.MaintenanceRecordId,
+            Name = dto.Name,
+            Description = dto.Description,
+            Price = dto.Price
+        };
 
         _context.Services.Add(service);
         await _context.SaveChangesAsync();
@@ -159,26 +203,30 @@ public class ServicesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateService(int id, Service updatedService)
+    public async Task<IActionResult> UpdateService(
+    int id,
+    ServiceWriteDto dto)
     {
-        if (id != updatedService.Id)
-            return BadRequest("ID URL adrese turi sutapti su ID JSON objekte.");
-
         var service = await _context.Services.FindAsync(id);
 
-        if (service is null)
-            return NotFound();
-
         var recordExists = await _context.MaintenanceRecords
-            .AnyAsync(r => r.Id == updatedService.MaintenanceRecordId);
+            .AnyAsync(r => r.Id == dto.MaintenanceRecordId);
+
+        if (service == null)
+        {
+            return NotFound(new
+            {
+                message = $"Paslauga su ID {id} nerasta."
+            });
+        }
 
         if (!recordExists)
             return BadRequest("Nurodytas priežiūros įrašas neegzistuoja.");
 
-        service.MaintenanceRecordId = updatedService.MaintenanceRecordId;
-        service.Name = updatedService.Name;
-        service.Description = updatedService.Description;
-        service.Price = updatedService.Price;
+        service.MaintenanceRecordId = dto.MaintenanceRecordId;
+        service.Name = dto.Name;
+        service.Description = dto.Description;
+        service.Price = dto.Price;
 
         await _context.SaveChangesAsync();
 
@@ -198,8 +246,13 @@ public class ServicesController : ControllerBase
     {
         var service = await _context.Services.FindAsync(id);
 
-        if (service is null)
-            return NotFound();
+        if (service == null)
+        {
+            return NotFound(new
+            {
+                message = $"Paslauga su ID {id} nerasta."
+            });
+        }
 
         _context.Services.Remove(service);
         await _context.SaveChangesAsync();

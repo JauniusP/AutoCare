@@ -2,6 +2,7 @@
 using AutoCare.Data;
 using AutoCare.Models;
 using Microsoft.AspNetCore.Mvc;
+using AutoCare.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace AutoCare.Controllers;
@@ -27,39 +28,72 @@ public class CarsController : ControllerBase
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<object>> GetCars(
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10,
-        [FromQuery] string? make = null,
-        [FromQuery] string? model = null)
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 10,
+    [FromQuery] string? make = null,
+    [FromQuery] string? model = null)
     {
         if (page < 1 || pageSize < 1 || pageSize > 100)
         {
-            return BadRequest(new
-            {
-                message = "page turi būti bent 1, o pageSize turi būti nuo 1 iki 100."
-            });
+            return BadRequest(
+                "page turi būti bent 1, o pageSize turi būti nuo 1 iki 100.");
         }
 
-        var query = _context.Cars.AsNoTracking().AsQueryable();
+        var query = _context.Cars
+            .AsNoTracking()
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(make))
         {
-            query = query.Where(car =>
-                car.Make.ToLower().Contains(make.Trim().ToLower()));
+            var searchMake = make.Trim().ToLower();
+            query = query.Where(c =>
+                c.Make.ToLower().Contains(searchMake));
         }
 
         if (!string.IsNullOrWhiteSpace(model))
         {
-            query = query.Where(car =>
-                car.Model.ToLower().Contains(model.Trim().ToLower()));
+            var searchModel = model.Trim().ToLower();
+            query = query.Where(c =>
+                c.Model.ToLower().Contains(searchModel));
         }
 
         var totalCount = await query.CountAsync();
 
         var cars = await query
-            .OrderBy(car => car.Id)
+            .OrderBy(c => c.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
+            .Select(c => new CarResponseDto
+            {
+                Id = c.Id,
+                Make = c.Make,
+                Model = c.Model,
+                Year = c.Year,
+                LicensePlate = c.LicensePlate,
+                Vin = c.Vin,
+                Mileage = c.Mileage,
+                MaintenanceRecords = c.MaintenanceRecords
+                    .OrderByDescending(r => r.Date)
+                    .Select(r => new MaintenanceRecordResponseDto
+                    {
+                        Id = r.Id,
+                        CarId = r.CarId,
+                        Date = r.Date,
+                        Mileage = r.Mileage,
+                        Description = r.Description,
+                        Services = r.Services
+                            .Select(s => new ServiceResponseDto
+                            {
+                                Id = s.Id,
+                                MaintenanceRecordId = s.MaintenanceRecordId,
+                                Name = s.Name,
+                                Description = s.Description,
+                                Price = s.Price
+                            })
+                            .ToList()
+                    })
+                    .ToList()
+            })
             .ToListAsync();
 
         return Ok(new
@@ -67,7 +101,9 @@ public class CarsController : ControllerBase
             page,
             pageSize,
             totalCount,
-            totalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+            totalPages = (int)Math.Ceiling(
+                totalCount / (double)pageSize),
+            filters = new { make, model },
             items = cars
         });
     }
@@ -81,14 +117,48 @@ public class CarsController : ControllerBase
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(Car), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<Car>> GetCar(int id)
+    public async Task<ActionResult<CarResponseDto>> GetCar(int id)
     {
         var car = await _context.Cars
             .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == id);
+            .Where(c => c.Id == id)
+            .Select(c => new CarResponseDto
+            {
+                Id = c.Id,
+                Make = c.Make,
+                Model = c.Model,
+                Year = c.Year,
+                LicensePlate = c.LicensePlate,
+                Vin = c.Vin,
+                Mileage = c.Mileage,
+                MaintenanceRecords = c.MaintenanceRecords
+                    .OrderByDescending(r => r.Date)
+                    .Select(r => new MaintenanceRecordResponseDto
+                    {
+                        Id = r.Id,
+                        CarId = r.CarId,
+                        Date = r.Date,
+                        Mileage = r.Mileage,
+                        Description = r.Description,
+                        Services = r.Services
+                            .Select(s => new ServiceResponseDto
+                            {
+                                Id = s.Id,
+                                MaintenanceRecordId = s.MaintenanceRecordId,
+                                Name = s.Name,
+                                Description = s.Description,
+                                Price = s.Price
+                            })
+                            .ToList()
+                    })
+                    .ToList()
+            })
+            .FirstOrDefaultAsync();
 
-        if (car is null)
-            return NotFound();
+        if (car == null)
+        {
+            return NotFound($"Automobilis su ID {id} nerastas.");
+        }
 
         return Ok(car);
     }
@@ -121,8 +191,13 @@ public class CarsController : ControllerBase
             })
             .FirstOrDefaultAsync();
 
-        if (car is null)
-            return NotFound("Automobilis nerastas.");
+        if (car == null)
+        {
+            return NotFound(new
+            {
+                message = $"Automobilis su ID {id} nerastas."
+            });
+        }
 
         var records = await _context.MaintenanceRecords
             .AsNoTracking()
@@ -183,12 +258,36 @@ public class CarsController : ControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(Car), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<Car>> CreateCar(Car car)
+    public async Task<ActionResult<Car>> CreateCar(CarWriteDto dto)
     {
+        bool exists = await _context.Cars
+            .AnyAsync(c => c.LicensePlate == dto.LicensePlate);
+
+        if (exists)
+        {
+            return BadRequest(new
+            {
+                message = "Automobilis su tokiu valstybiniu numeriu jau egzistuoja."
+            });
+        }
+
+        var car = new Car
+        {
+            Make = dto.Make,
+            Model = dto.Model,
+            Year = dto.Year,
+            LicensePlate = dto.LicensePlate,
+            Vin = dto.Vin,
+            Mileage = dto.Mileage
+        };
+
         _context.Cars.Add(car);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetCar), new { id = car.Id }, car);
+        return CreatedAtAction(
+            nameof(GetCar),
+            new { id = car.Id },
+            car);
     }
 
     /// <summary>
@@ -203,22 +302,38 @@ public class CarsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateCar(int id, Car updatedCar)
+    public async Task<IActionResult> UpdateCar(
+    int id,
+    CarWriteDto dto)
     {
-        if (id != updatedCar.Id)
-            return BadRequest("ID URL adrese turi sutapti su ID JSON objekte.");
-
         var car = await _context.Cars.FindAsync(id);
 
-        if (car is null)
-            return NotFound();
+        if (car == null)
+        {
+            return NotFound(new
+            {
+                message = $"Automobilis su ID {id} nerastas."
+            });
+        }
 
-        car.Make = updatedCar.Make;
-        car.Model = updatedCar.Model;
-        car.Year = updatedCar.Year;
-        car.LicensePlate = updatedCar.LicensePlate;
-        car.Vin = updatedCar.Vin;
-        car.Mileage = updatedCar.Mileage;
+        bool duplicatePlate = await _context.Cars
+            .AnyAsync(c => c.Id != id &&
+                           c.LicensePlate == dto.LicensePlate);
+
+        if (duplicatePlate)
+        {
+            return BadRequest(new
+            {
+                message = "Automobilis su tokiu valstybiniu numeriu jau egzistuoja."
+            });
+        }
+
+        car.Make = dto.Make;
+        car.Model = dto.Model;
+        car.Year = dto.Year;
+        car.LicensePlate = dto.LicensePlate;
+        car.Vin = dto.Vin;
+        car.Mileage = dto.Mileage;
 
         await _context.SaveChangesAsync();
 
@@ -238,8 +353,13 @@ public class CarsController : ControllerBase
     {
         var car = await _context.Cars.FindAsync(id);
 
-        if (car is null)
-            return NotFound();
+        if (car == null)
+        {
+            return NotFound(new
+            {
+                message = $"Automobilis su ID {id} nerastas."
+            });
+        }
 
         _context.Cars.Remove(car);
         await _context.SaveChangesAsync();

@@ -203,7 +203,7 @@ C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\Auto
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\AutoCare.runtimeconfig.dev.json
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\jsmodules\jsmodules.build.manifest.json
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\scopedcss\scopedcss.cache
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\an5q1vysva-{0}-hbxp78vwan-hbxp78vwan.gz
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\tou8rpfs8x-{0}-r6dnkv79r2-r6dnkv79r2.gz
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\21gmxvneja-{0}-pmpabpnd9a-pmpabpnd9a.gz
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\5ciqjx84ip-{0}-o299wl1apk-o299wl1apk.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\an5q1vysva-{0}-s9y91u5nkn-s9y91u5nkn.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\21gmxvneja-{0}-lvkpp2i49p-lvkpp2i49p.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\5ciqjx84ip-{0}-scyj3pnqhf-scyj3pnqhf.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\tou8rpfs8x-{0}-3u464gputd-3u464gputd.gz

@@ -1,6 +1,8 @@
 using AutoCare.Data;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +15,30 @@ builder.Services.AddSwaggerGen(options =>
     options.IncludeXmlComments(xmlPath);
 });
 
+builder.Services.AddControllers()
+        .AddJsonOptions(options =>
+        {
+            options.JsonSerializerOptions.ReferenceHandler =
+                ReferenceHandler.IgnoreCycles;
+        })
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(entry => entry.Value?.Errors.Count > 0)
+                .SelectMany(entry => entry.Value!.Errors)
+                .Select(error =>
+                    string.IsNullOrWhiteSpace(error.ErrorMessage)
+                        ? "Pateikta netinkama reikšmė."
+                        : error.ErrorMessage)
+                .Distinct();
+
+            var message = string.Join("\n", errors);
+
+            return new BadRequestObjectResult(message);
+        };
+    });
 
 builder.Services.AddDbContext<AutoCareDbContext>(options =>
     options.UseNpgsql(

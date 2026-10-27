@@ -45,8 +45,8 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "car",
-        "Type": "AutoCare.Models.Car",
+        "Name": "dto",
+        "Type": "AutoCare.DTOs.CarWriteDto",
         "IsRequired": true
       }
     ],
@@ -155,8 +155,8 @@
         "IsRequired": true
       },
       {
-        "Name": "record",
-        "Type": "AutoCare.Models.MaintenanceRecord",
+        "Name": "dto",
+        "Type": "AutoCare.DTOs.MaintenanceRecordCreateDto",
         "IsRequired": true
       }
     ],
@@ -279,8 +279,8 @@
         "IsRequired": true
       },
       {
-        "Name": "updatedCar",
-        "Type": "AutoCare.Models.Car",
+        "Name": "dto",
+        "Type": "AutoCare.DTOs.CarWriteDto",
         "IsRequired": true
       }
     ],
@@ -421,8 +421,8 @@
         "IsRequired": true
       },
       {
-        "Name": "updatedRecord",
-        "Type": "AutoCare.Models.MaintenanceRecord",
+        "Name": "dto",
+        "Type": "AutoCare.DTOs.MaintenanceRecordUpdateDto",
         "IsRequired": true
       }
     ],
@@ -543,8 +543,8 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "service",
-        "Type": "AutoCare.Models.Service",
+        "Name": "dto",
+        "Type": "AutoCare.DTOs.ServiceWriteDto",
         "IsRequired": true
       }
     ],
@@ -618,8 +618,8 @@
         "IsRequired": true
       },
       {
-        "Name": "updatedService",
-        "Type": "AutoCare.Models.Service",
+        "Name": "dto",
+        "Type": "AutoCare.DTOs.ServiceWriteDto",
         "IsRequired": true
       }
     ],

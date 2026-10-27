@@ -8,7 +8,6 @@ public static class DbInitializer
 {
     public static async Task InitializeAsync(AutoCareDbContext context)
     {
-        // Pirmiausia užtikriname, kad egzistuoja visi 10 automobilių.
         var cars = new List<Car>
         {
             new() { Make = "Volkswagen", Model = "Passat", Year = 2019, LicensePlate = "JMN234", Vin = "WVWZZZ3CZKE123456", Mileage = 98000 },
@@ -31,8 +30,7 @@ public static class DbInitializer
 
         await context.SaveChangesAsync();
 
-        // Pridedame priežiūros įrašus tik tada, jei tokio aprašymo
-        // tam automobiliui dar nėra.
+
         var records = new[]
         {
             (Plate: "ABC123", Date: new DateTime(2026, 1, 15), Mileage: 118000, Description: "Variklio alyvos ir filtrų keitimas"),
@@ -77,7 +75,6 @@ public static class DbInitializer
 
         await context.SaveChangesAsync();
 
-        // Pridedame paslaugas prie esamų priežiūros įrašų.
         var serviceTemplates = new[]
         {
             ("Variklio alyvos keitimas", "Pakeista variklio alyva", 65.00m),

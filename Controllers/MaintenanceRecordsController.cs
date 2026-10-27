@@ -2,6 +2,7 @@
 using AutoCare.Data;
 using AutoCare.Models;
 using Microsoft.AspNetCore.Mvc;
+using AutoCare.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace AutoCare.Controllers;
@@ -62,13 +63,29 @@ public class MaintenanceRecordsController : ControllerBase
             });
         }
 
-        if (minMileage < 0 || maxMileage < 0 ||
-            (minMileage.HasValue && maxMileage.HasValue &&
-             minMileage.Value > maxMileage.Value))
+        if (minMileage < 0)
         {
             return BadRequest(new
             {
-                message = "Ridos filtrai negali būti neigiami, o minMileage negali viršyti maxMileage."
+                message = "Parametras „minMileage“ negali būti neigiamas.",
+            });
+        }
+
+        if (maxMileage < 0)
+        {
+            return BadRequest(new
+            {
+                message = "Parametras „maxMileage“ negali būti neigiamas.",
+            });
+        }
+
+        if (minMileage.HasValue &&
+            maxMileage.HasValue &&
+            minMileage.Value > maxMileage.Value)
+        {
+            return BadRequest(new
+            {
+                message = "Minimali rida negali būti didesnė už maksimalią ridą.",
             });
         }
 
@@ -115,6 +132,24 @@ public class MaintenanceRecordsController : ControllerBase
             .ThenByDescending(r => r.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
+            .Select(r => new MaintenanceRecordResponseDto
+            {
+                Id = r.Id,
+                CarId = r.CarId,
+                Date = r.Date,
+                Mileage = r.Mileage,
+                Description = r.Description,
+                Services = r.Services
+                    .Select(s => new ServiceResponseDto
+                    {
+                        Id = s.Id,
+                        MaintenanceRecordId = s.MaintenanceRecordId,
+                        Name = s.Name,
+                        Description = s.Description,
+                        Price = s.Price
+                    })
+                    .ToList()
+            })
             .ToListAsync();
 
         return Ok(new
@@ -123,7 +158,8 @@ public class MaintenanceRecordsController : ControllerBase
             page,
             pageSize,
             totalCount,
-            totalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+            totalPages = (int)Math.Ceiling(
+                totalCount / (double)pageSize),
             filters = new
             {
                 fromDate,
@@ -181,14 +217,38 @@ public class MaintenanceRecordsController : ControllerBase
     public async Task<ActionResult<MaintenanceRecord>> GetMaintenanceRecord(
         int id)
     {
+
         var record = await _context.MaintenanceRecords
             .AsNoTracking()
-            .FirstOrDefaultAsync(r => r.Id == id);
+            .Where(r => r.Id == id)
+            .Select(r => new MaintenanceRecordResponseDto
+            {
+                Id = r.Id,
+                CarId = r.CarId,
+                Date = r.Date,
+                Mileage = r.Mileage,
+                Description = r.Description,
+                Services = r.Services
+                    .Select(s => new ServiceResponseDto
+                    {
+                        Id = s.Id,
+                        MaintenanceRecordId = s.MaintenanceRecordId,
+                        Name = s.Name,
+                        Description = s.Description,
+                        Price = s.Price
+                    })
+                    .ToList()
+            })
+            .FirstOrDefaultAsync();
 
-        if (record is null)
-            return NotFound();
+        if (record == null)
+        {
+            return NotFound(
+                $"Priežiūros įrašas su ID {id} nerastas.");
+        }
 
         return Ok(record);
+
     }
 
     /// <summary>
@@ -205,19 +265,59 @@ public class MaintenanceRecordsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<MaintenanceRecord>>
-        CreateMaintenanceRecord(int carId, MaintenanceRecord record)
+    CreateMaintenanceRecord(
+        int carId,
+        MaintenanceRecordCreateDto dto)
     {
-        var carExists = await _context.Cars
-            .AnyAsync(c => c.Id == carId);
+        var car = await _context.Cars
+            .FirstOrDefaultAsync(c => c.Id == carId);
 
-        if (!carExists)
+        if (car == null)
             return NotFound("Automobilis nerastas.");
 
-        if (record.CarId != 0 && record.CarId != carId)
-            return BadRequest("CarId nesutampa su URL nurodytu automobilio ID.");
+        if (!dto.Date.HasValue)
+            return BadRequest("Priežiūros data yra privaloma.");
 
-        record.Id = 0;
-        record.CarId = carId;
+        DateTime date;
+
+        if (dto.Date.Value.TimeOfDay == TimeSpan.Zero)
+        {
+            // Data pateikta be laiko – sugeneruojame atsitiktinį laiką.
+            int randomMinutes = Random.Shared.Next(8 * 60, 18 * 60 + 1);
+
+            date = dto.Date.Value.Date.AddMinutes(randomMinutes);
+        }
+        else
+        {
+            // Data ir laikas pateikti – naudojame juos.
+            date = dto.Date.Value;
+        }
+
+        // Pašaliname sekundes ir milisekundes.
+        date = new DateTime(
+            date.Year,
+            date.Month,
+            date.Day,
+            date.Hour,
+            date.Minute,
+            0,
+            date.Kind);
+
+        // Normalizuojame į UTC.
+        date = date.Kind switch
+        {
+            DateTimeKind.Utc => date,
+            DateTimeKind.Local => date.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(date, DateTimeKind.Utc)
+        };
+
+        var record = new MaintenanceRecord
+        {
+            CarId = carId,
+            Date = date,
+            Mileage = dto.Mileage,
+            Description = dto.Description
+        };
 
         _context.MaintenanceRecords.Add(record);
         await _context.SaveChangesAsync();
@@ -241,26 +341,31 @@ public class MaintenanceRecordsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateMaintenanceRecord(
-        int id, MaintenanceRecord updatedRecord)
+    int id,
+    MaintenanceRecordUpdateDto dto)
     {
-        if (id != updatedRecord.Id)
-            return BadRequest("ID URL adrese turi sutapti su ID JSON objekte.");
-
         var record = await _context.MaintenanceRecords.FindAsync(id);
 
-        if (record is null)
-            return NotFound();
+        if (record == null)
+        {
+            return NotFound(new
+            {
+                message = $"Paslauga su ID {id} nerasta."
+            });
+        }
 
         var carExists = await _context.Cars
-            .AnyAsync(c => c.Id == updatedRecord.CarId);
+            .AnyAsync(c => c.Id == dto.CarId);
 
         if (!carExists)
             return BadRequest("Nurodytas automobilis neegzistuoja.");
 
-        record.CarId = updatedRecord.CarId;
-        record.Date = updatedRecord.Date;
-        record.Mileage = updatedRecord.Mileage;
-        record.Description = updatedRecord.Description;
+        record.CarId = dto.CarId;
+        record.Date = dto.Date.ToDateTime(
+            TimeOnly.MinValue,
+            DateTimeKind.Utc);
+        record.Mileage = dto.Mileage;
+        record.Description = dto.Description;
 
         await _context.SaveChangesAsync();
 
@@ -280,8 +385,13 @@ public class MaintenanceRecordsController : ControllerBase
     {
         var record = await _context.MaintenanceRecords.FindAsync(id);
 
-        if (record is null)
-            return NotFound();
+        if (record == null)
+        {
+            return NotFound(new
+            {
+                message = $"Paslauga su ID {id} nerasta."
+            });
+        }
 
         _context.MaintenanceRecords.Remove(record);
         await _context.SaveChangesAsync();

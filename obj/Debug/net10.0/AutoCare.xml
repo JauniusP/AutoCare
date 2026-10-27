@@ -30,7 +30,7 @@
             <response code="200">Automobilio istorija grąžinta sėkmingai.</response>
             <response code="404">Automobilis nerastas.</response>
         </member>
-        <member name="M:AutoCare.Controllers.CarsController.CreateCar(AutoCare.Models.Car)">
+        <member name="M:AutoCare.Controllers.CarsController.CreateCar(AutoCare.DTOs.CarWriteDto)">
             <summary>
             Sukuria naują automobilį.
             </summary>
@@ -38,7 +38,7 @@
             <response code="201">Automobilis sukurtas.</response>
             <response code="400">Pateikti netinkami duomenys.</response>
         </member>
-        <member name="M:AutoCare.Controllers.CarsController.UpdateCar(System.Int32,AutoCare.Models.Car)">
+        <member name="M:AutoCare.Controllers.CarsController.UpdateCar(System.Int32,AutoCare.DTOs.CarWriteDto)">
             <summary>
             Atnaujina esamo automobilio duomenis.
             </summary>
@@ -89,7 +89,7 @@
             <response code="200">Įrašas rastas.</response>
             <response code="404">Įrašas nerastas.</response>
         </member>
-        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.CreateMaintenanceRecord(System.Int32,AutoCare.Models.MaintenanceRecord)">
+        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.CreateMaintenanceRecord(System.Int32,AutoCare.DTOs.MaintenanceRecordCreateDto)">
             <summary>
             Sukuria naują techninės priežiūros įrašą nurodytam automobiliui.
             </summary>
@@ -99,7 +99,7 @@
             <response code="400">Pateikti netinkami duomenys.</response>
             <response code="404">Automobilis nerastas.</response>
         </member>
-        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.UpdateMaintenanceRecord(System.Int32,AutoCare.Models.MaintenanceRecord)">
+        <member name="M:AutoCare.Controllers.MaintenanceRecordsController.UpdateMaintenanceRecord(System.Int32,AutoCare.DTOs.MaintenanceRecordUpdateDto)">
             <summary>
             Atnaujina esamą techninės priežiūros įrašą.
             </summary>
@@ -137,7 +137,7 @@
             <response code="200">Paslauga rasta.</response>
             <response code="404">Paslauga nerasta.</response>
         </member>
-        <member name="M:AutoCare.Controllers.ServicesController.CreateService(AutoCare.Models.Service)">
+        <member name="M:AutoCare.Controllers.ServicesController.CreateService(AutoCare.DTOs.ServiceWriteDto)">
             <summary>
             Sukuria naują atliktos paslaugos įrašą.
             </summary>
@@ -145,7 +145,7 @@
             <response code="201">Paslauga sukurta.</response>
             <response code="400">Nurodytas neegzistuojantis priežiūros įrašas arba netinkami duomenys.</response>
         </member>
-        <member name="M:AutoCare.Controllers.ServicesController.UpdateService(System.Int32,AutoCare.Models.Service)">
+        <member name="M:AutoCare.Controllers.ServicesController.UpdateService(System.Int32,AutoCare.DTOs.ServiceWriteDto)">
             <summary>
             Atnaujina esamą atliktos paslaugos įrašą.
             </summary>
@@ -162,6 +162,15 @@
             <param name="id">Ištrinamos paslaugos ID.</param>
             <response code="204">Paslauga ištrinta.</response>
             <response code="404">Paslauga nerasta.</response>
+        </member>
+        <member name="T:AutoCare.DTOs.CarWriteDto">
+            <summary>Duomenys, reikalingi automobiliui sukurti arba atnaujinti.</summary>
+        </member>
+        <member name="T:AutoCare.DTOs.MaintenanceRecordUpdateDto">
+            <summary>Duomenys esamam priežiūros įrašui atnaujinti.</summary>
+        </member>
+        <member name="T:AutoCare.DTOs.ServiceWriteDto">
+            <summary>Duomenys paslaugai sukurti arba atnaujinti.</summary>
         </member>
         <member name="T:AutoCare.Migrations.InitialCreate">
             <inheritdoc />
