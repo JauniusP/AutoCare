@@ -1337,7 +1337,7 @@
             "format": "date-time"
           },
           "mileage": {
-            "maximum": 2147483647,
+            "maximum": 2000000,
             "minimum": 0,
             "type": "integer",
             "format": "int32"
@@ -1368,7 +1368,7 @@
             "format": "date"
           },
           "mileage": {
-            "maximum": 2147483647,
+            "maximum": 2000000,
             "minimum": 0,
             "type": "integer",
             "format": "int32"

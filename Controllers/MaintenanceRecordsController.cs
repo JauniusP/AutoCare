@@ -102,20 +102,28 @@ public class MaintenanceRecordsController : ControllerBase
 
         if (fromDate.HasValue)
         {
-            var startDateUtc = DateTime.SpecifyKind(
-                fromDate.Value.Date,
+            var startDate = DateTime.SpecifyKind(
+                fromDate.Value,
                 DateTimeKind.Utc);
 
-            query = query.Where(r => r.Date >= startDateUtc);
+            query = query.Where(x => x.Date >= startDate);
         }
 
         if (toDate.HasValue)
         {
-            var endDateUtc = DateTime.SpecifyKind(
-                toDate.Value.Date.AddDays(1),
+            var endDate = DateTime.SpecifyKind(
+                toDate.Value.Date,
                 DateTimeKind.Utc);
 
-            query = query.Where(r => r.Date < endDateUtc);
+            if (endDate < DateTime.MaxValue.Date)
+            {
+                var exclusiveEndDate = endDate.AddDays(1);
+                query = query.Where(x => x.Date < exclusiveEndDate);
+            }
+            else
+            {
+                query = query.Where(x => x.Date <= DateTime.MaxValue);
+            }
         }
 
 

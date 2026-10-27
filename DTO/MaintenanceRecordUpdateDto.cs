@@ -11,7 +11,8 @@ public class MaintenanceRecordUpdateDto
     [Required(ErrorMessage = "Priežiūros data yra privaloma.")]
     public DateOnly Date { get; set; }
 
-    [Range(0, int.MaxValue, ErrorMessage = "Rida negali būti neigiama.")]
+    [Range(0, 2_000_000,
+        ErrorMessage = "Rida turi būti nuo 0 iki 2 000 000 km.")]
     public int Mileage { get; set; }
 
     [Required(ErrorMessage = "Aprašymas yra privalomas.")]
