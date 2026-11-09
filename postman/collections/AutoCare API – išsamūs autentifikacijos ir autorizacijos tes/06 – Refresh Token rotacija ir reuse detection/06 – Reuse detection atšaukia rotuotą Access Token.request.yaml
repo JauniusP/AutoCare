@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{rotatedAccess}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Po reuse detection rotuotas Access Token atšauktas – HTTP 401", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 6000

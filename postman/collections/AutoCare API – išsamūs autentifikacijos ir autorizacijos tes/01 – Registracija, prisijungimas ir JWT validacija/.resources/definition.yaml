@@ -1,0 +1,3 @@
+$kind: collection
+description: Sukuria unikalų Postman naudotoją, patikrina klaidas, JWT claims per /me ir sugadinto tokeno atmetimą.
+order: 2000

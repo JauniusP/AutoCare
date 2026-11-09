@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars"
+method: POST
+headers:
+  Authorization: Bearer {{userAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "make": "Audi",
+      "model": "A4 Postman Test",
+      "year": 2006,
+      "licensePlate": "{{userPlate}}",
+      "vin": "WAUZZZ8E26A123456",
+      "mileage": 250000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("User sukuria automobilį – HTTP 201", function () {
+          pm.response.to.have.status(201);
+      });
+      const d = pm.response.json();
+      pm.expect(d.id).to.be.a("number");
+      pm.environment.set("userCarId", String(d.id));
+    language: text/javascript
+order: 1000

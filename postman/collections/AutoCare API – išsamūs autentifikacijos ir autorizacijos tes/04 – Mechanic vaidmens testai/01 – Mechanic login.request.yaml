@@ -1,0 +1,24 @@
+$kind: http-request
+description: Mechanic paskyra turi būti iš anksto sukurta ir jai turi būti priskirtas tik Mechanic vaidmuo.
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{mechanicEmail}}",
+      "password": "{{mechanicPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Mechanic prisijungia – HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+      const d = pm.response.json();
+      pm.environment.set("mechanicAccessToken", d.accessToken);
+      pm.environment.set("mechanicRefreshToken", d.refreshToken);
+    language: text/javascript
+order: 1000

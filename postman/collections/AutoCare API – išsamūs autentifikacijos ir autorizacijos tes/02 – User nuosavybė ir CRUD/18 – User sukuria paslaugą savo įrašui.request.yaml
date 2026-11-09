@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services"
+method: POST
+headers:
+  Authorization: Bearer {{userAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maintenanceRecordId": {{userRecordId}},
+      "name": "Postman alyvos keitimas",
+      "description": "Testinė paslauga",
+      "price": 65
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Sava paslauga sukuriama – HTTP 201", function () {
+          pm.response.to.have.status(201);
+      });
+      const d = pm.response.json();
+      pm.expect(d.id).to.be.a("number");
+      pm.environment.set("userServiceId", String(d.id));
+    language: text/javascript
+order: 18000

@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services?page=1&pageSize=100"
+method: GET
+headers:
+  Authorization: Bearer {{userAccessToken}}
+queryParams:
+  page: "1"
+  pageSize: "100"
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Paslaugų sąrašas pasiekiamas", function () { pm.response.to.have.status(200); });
+      const d = pm.response.json();
+      const ids = d.items.map(x => String(x.id));
+      pm.expect(ids).to.include(pm.environment.get("userServiceId"));
+      pm.expect(ids).to.not.include(pm.environment.get("adminServiceId"));
+    language: text/javascript
+order: 27000

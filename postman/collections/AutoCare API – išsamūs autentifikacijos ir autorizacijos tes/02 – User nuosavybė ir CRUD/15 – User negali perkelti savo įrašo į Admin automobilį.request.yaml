@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/maintenance-records/{{userRecordId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{userAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "carId": {{adminCarId}},
+      "date": "2026-10-21",
+      "mileage": 250100,
+      "description": "Try cross-owner move"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Įrašo perkėlimas į svetimą automobilį atmetamas – HTTP 404", function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript
+order: 15000

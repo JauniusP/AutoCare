@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services"
+method: POST
+headers:
+  Authorization: Bearer {{mechanicAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maintenanceRecordId": {{mechanicRecordId}},
+      "name": "Mechanic test service",
+      "description": "Postman mechanic test",
+      "price": 45
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Mechanic gali sukurti paslaugą", function () { pm.response.to.have.status(201); });
+      const d = pm.response.json();
+      pm.expect(d.id).to.be.a("number");
+      pm.environment.set("mechanicServiceId", String(d.id));
+    language: text/javascript
+order: 10000

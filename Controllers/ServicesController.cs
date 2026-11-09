@@ -4,11 +4,15 @@ using AutoCare.Models;
 using AutoCare.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace AutoCare.Controllers;
 
 [ApiController]
 [Route("api/services")]
+[Authorize]
 public class ServicesController : ControllerBase
 {
     private readonly AutoCareDbContext _context;
@@ -57,8 +61,8 @@ public class ServicesController : ControllerBase
             });
         }
 
-        var query = _context.Services
-            .AsNoTracking();
+        var query = GetAccessibleServices()
+    .AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(name))
         {
@@ -124,7 +128,7 @@ public class ServicesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ServiceResponseDto>> GetService(int id)
     {
-        var service = await _context.Services
+        var service = await GetAccessibleServices()
             .AsNoTracking()
             .Where(s => s.Id == id)
             .Select(s => new ServiceResponseDto
@@ -163,16 +167,24 @@ public class ServicesController : ControllerBase
     /// <response code="201">Paslauga sukurta.</response>
     /// <response code="400">Nurodytas neegzistuojantis priežiūros įrašas arba netinkami duomenys.</response>
     [HttpPost]
-    [ProducesResponseType(typeof(Service), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ServiceResponseDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<Service>> CreateService(
+    public async Task<ActionResult<ServiceResponseDto>> CreateService(
     ServiceWriteDto dto)
     {
-        var recordExists = await _context.MaintenanceRecords
-            .AnyAsync(r => r.Id == dto.MaintenanceRecordId);
+        var record = await _context.MaintenanceRecords
+            .Include(r => r.Car)
+            .FirstOrDefaultAsync(r => r.Id == dto.MaintenanceRecordId);
 
-        if (!recordExists)
+        if (record == null)
+        {
             return BadRequest("Nurodytas priežiūros įrašas neegzistuoja.");
+        }
+
+        if (!CanAccessCar(record.Car))
+        {
+            return NotFound("Techninės priežiūros įrašas nerastas.");
+        }
 
         var service = new Service
         {
@@ -183,12 +195,22 @@ public class ServicesController : ControllerBase
         };
 
         _context.Services.Add(service);
+
         await _context.SaveChangesAsync();
+
+        var response = new ServiceResponseDto
+        {
+            Id = service.Id,
+            MaintenanceRecordId = service.MaintenanceRecordId,
+            Name = service.Name,
+            Description = service.Description,
+            Price = service.Price
+        };
 
         return CreatedAtAction(
             nameof(GetService),
             new { id = service.Id },
-            service);
+            response);
     }
 
     /// <summary>
@@ -207,10 +229,10 @@ public class ServicesController : ControllerBase
     int id,
     ServiceWriteDto dto)
     {
-        var service = await _context.Services.FindAsync(id);
-
-        var recordExists = await _context.MaintenanceRecords
-            .AnyAsync(r => r.Id == dto.MaintenanceRecordId);
+        var service = await _context.Services
+            .Include(s => s.MaintenanceRecord)
+                .ThenInclude(r => r.Car)
+            .FirstOrDefaultAsync(s => s.Id == id);
 
         if (service == null)
         {
@@ -220,8 +242,29 @@ public class ServicesController : ControllerBase
             });
         }
 
-        if (!recordExists)
-            return BadRequest("Nurodytas priežiūros įrašas neegzistuoja.");
+        // Tikriname esamos paslaugos savininką.
+        if (!CanAccessCar(service.MaintenanceRecord.Car))
+        {
+            return NotFound("Paslauga nerasta.");
+        }
+
+        // Tikriname naują techninės priežiūros įrašą.
+        var targetRecord = await _context.MaintenanceRecords
+            .Include(r => r.Car)
+            .FirstOrDefaultAsync(r =>
+                r.Id == dto.MaintenanceRecordId);
+
+        if (targetRecord == null)
+        {
+            return BadRequest(
+                "Nurodytas priežiūros įrašas neegzistuoja.");
+        }
+
+        // Negalima perkelti paslaugos į svetimą automobilį.
+        if (!CanAccessCar(targetRecord.Car))
+        {
+            return NotFound("Techninės priežiūros įrašas nerastas.");
+        }
 
         service.MaintenanceRecordId = dto.MaintenanceRecordId;
         service.Name = dto.Name;
@@ -244,7 +287,10 @@ public class ServicesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteService(int id)
     {
-        var service = await _context.Services.FindAsync(id);
+        var service = await _context.Services
+            .Include(s => s.MaintenanceRecord)
+                .ThenInclude(r => r.Car)
+            .FirstOrDefaultAsync(s => s.Id == id);
 
         if (service == null)
         {
@@ -254,9 +300,57 @@ public class ServicesController : ControllerBase
             });
         }
 
+        if (!CanAccessCar(service.MaintenanceRecord.Car))
+        {
+            return NotFound(new
+            {
+                message = $"Paslauga su ID {id} nerasta."
+            });
+        }
+
         _context.Services.Remove(service);
+
         await _context.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    private string? GetCurrentUserId()
+    {
+        return User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+    }
+
+    private bool CanAccessCar(Car car)
+    {
+        if (User.IsInRole("Admin") || User.IsInRole("Mechanic"))
+        {
+            return true;
+        }
+
+        var userId = GetCurrentUserId();
+
+        return !string.IsNullOrWhiteSpace(userId)
+            && car.UserId == userId;
+    }
+
+    private IQueryable<Service> GetAccessibleServices()
+    {
+        var query = _context.Services.AsQueryable();
+
+        if (User.IsInRole("Admin") || User.IsInRole("Mechanic"))
+        {
+            return query;
+        }
+
+        var userId = GetCurrentUserId();
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return query.Where(s => false);
+        }
+
+        return query.Where(s =>
+            s.MaintenanceRecord.Car.UserId == userId);
     }
 }

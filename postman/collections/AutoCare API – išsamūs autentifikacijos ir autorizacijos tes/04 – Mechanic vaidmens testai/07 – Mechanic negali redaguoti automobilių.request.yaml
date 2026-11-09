@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{adminCarId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{mechanicAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "make": "Forbidden",
+      "model": "Mechanic edit",
+      "year": 2020,
+      "licensePlate": "MECHEDIT{{runTag}}",
+      "mileage": 1000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Mechanic automobilių redagavimas draudžiamas – HTTP 403", function () {
+          pm.response.to.have.status(403);
+      });
+    language: text/javascript
+order: 7000

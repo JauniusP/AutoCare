@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/refresh"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{sessionARefresh}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Refresh Token rotacija pavyko – HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+      const d = pm.response.json();
+      pm.expect(d.refreshToken).to.not.eql(pm.environment.get("sessionARefresh"));
+      pm.environment.set("rotatedAccess", d.accessToken);
+      pm.environment.set("rotatedRefresh", d.refreshToken);
+    language: text/javascript
+order: 3000

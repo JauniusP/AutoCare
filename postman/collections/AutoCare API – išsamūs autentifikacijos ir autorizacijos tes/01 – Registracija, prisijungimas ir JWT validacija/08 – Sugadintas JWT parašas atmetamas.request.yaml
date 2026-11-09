@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{tamperedToken}}
+scripts:
+  - type: beforeRequest
+    code: |-
+      const token = pm.environment.get("userAccessToken");
+      const parts = token.split(".");
+      if (parts.length !== 3) throw new Error("Neteisinga JWT struktūra");
+      const sig = parts[2];
+      parts[2] = sig.slice(0, -1) + (sig.endsWith("A") ? "B" : "A");
+      pm.environment.set("tamperedToken", parts.join("."));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Sugadintas JWT atmetamas – HTTP 401", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 8000

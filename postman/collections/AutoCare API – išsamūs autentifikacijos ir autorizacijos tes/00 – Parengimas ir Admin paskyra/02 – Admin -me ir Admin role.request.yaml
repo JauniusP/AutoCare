@@ -1,0 +1,16 @@
+$kind: http-request
+name: 02 – Admin /me ir Admin role
+url: "{{baseUrl}}/api/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{adminAccessToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("/me grąžina Admin – HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+      const d = pm.response.json();
+      pm.expect(d.roles).to.include("Admin");
+    language: text/javascript
+order: 2000

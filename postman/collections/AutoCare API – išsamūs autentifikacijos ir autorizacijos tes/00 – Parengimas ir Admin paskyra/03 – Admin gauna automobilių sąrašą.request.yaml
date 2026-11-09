@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars?page=1&pageSize=100"
+method: GET
+headers:
+  Authorization: Bearer {{adminAccessToken}}
+queryParams:
+  page: "1"
+  pageSize: "100"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Admin mato automobilius – HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+      const d = pm.response.json();
+      pm.expect(d.items).to.be.an("array").and.not.empty;
+      pm.environment.set("adminCarId", String(d.items[0].id));
+      pm.environment.set("adminCarPlate", d.items[0].licensePlate);
+    language: text/javascript
+order: 3000

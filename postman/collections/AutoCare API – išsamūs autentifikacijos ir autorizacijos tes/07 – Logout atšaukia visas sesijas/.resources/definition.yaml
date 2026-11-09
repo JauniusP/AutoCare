@@ -1,0 +1,3 @@
+$kind: collection
+description: Sukuria dvi sesijas, atsijungia su pirmos sesijos Refresh Token ir patikrina abiejų Access Token bei antro Refresh Token atmetimą.
+order: 8000

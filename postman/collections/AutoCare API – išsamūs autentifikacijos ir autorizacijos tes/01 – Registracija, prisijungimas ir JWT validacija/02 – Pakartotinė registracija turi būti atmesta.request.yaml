@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{userEmail}}",
+      "password": "{{userPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Dubliuotas el. paštas atmetamas – HTTP 409", function () {
+          pm.response.to.have.status(409);
+      });
+      pm.expect(pm.response.json().message).to.be.a("string");
+    language: text/javascript
+order: 2000

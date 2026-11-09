@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/maintenance-records/{{adminRecordId}}"
+method: GET
+headers:
+  Authorization: Bearer {{userAccessToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Svetimas priežiūros įrašas paslėptas – HTTP 404", function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript
+order: 13000

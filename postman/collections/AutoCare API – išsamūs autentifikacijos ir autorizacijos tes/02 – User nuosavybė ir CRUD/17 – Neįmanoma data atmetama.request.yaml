@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{userCarId}}/maintenance-records"
+method: POST
+headers:
+  Authorization: Bearer {{userAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "date": "0001-01-01",
+      "mileage": 100,
+      "description": "Invalid old date"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Netinkama data atmetama – HTTP 400", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 17000

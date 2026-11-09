@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services/{{adminServiceId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Paslaugos endpointas apsaugotas", function () { pm.response.to.have.status(401); });
+    language: text/javascript
+order: 13000

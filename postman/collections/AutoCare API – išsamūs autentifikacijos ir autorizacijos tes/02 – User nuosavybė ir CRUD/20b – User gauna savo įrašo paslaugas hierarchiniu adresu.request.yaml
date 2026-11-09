@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{userCarId}}/maintenance-records/{{userRecordId}}/services"
+method: GET
+headers:
+  Authorization: Bearer {{userAccessToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Savo priežiūros įrašo paslaugos pasiekiamos", function () { pm.response.to.have.status(200); });
+      const d = pm.response.json();
+      pm.expect(d).to.be.an("array").and.not.empty;
+      pm.expect(d.map(x => String(x.id))).to.include(pm.environment.get("userServiceId"));
+    language: text/javascript
+order: 28000

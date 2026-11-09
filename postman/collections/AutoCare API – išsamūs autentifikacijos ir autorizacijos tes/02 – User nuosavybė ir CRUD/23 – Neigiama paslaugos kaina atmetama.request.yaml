@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services"
+method: POST
+headers:
+  Authorization: Bearer {{userAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maintenanceRecordId": {{userRecordId}},
+      "name": "Invalid price",
+      "description": "Negative price",
+      "price": -1
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Neigiama paslaugos kaina atmetama – HTTP 400", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 23000

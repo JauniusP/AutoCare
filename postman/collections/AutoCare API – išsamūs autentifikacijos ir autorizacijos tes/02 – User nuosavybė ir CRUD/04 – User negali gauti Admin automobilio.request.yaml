@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{adminCarId}}"
+method: GET
+headers:
+  Authorization: Bearer {{userAccessToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Svetimas automobilis paslėptas – HTTP 404", function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript
+order: 4000

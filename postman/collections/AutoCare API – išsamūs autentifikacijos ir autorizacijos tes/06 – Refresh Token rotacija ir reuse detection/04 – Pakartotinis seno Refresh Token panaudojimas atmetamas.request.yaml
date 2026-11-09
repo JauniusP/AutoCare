@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/refresh"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{sessionARefresh}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Senas Refresh Token atmetamas – HTTP 401", function () {
+          pm.response.to.have.status(401);
+      });
+      pm.expect(pm.response.text()).to.include("Refresh Token");
+    language: text/javascript
+order: 4000

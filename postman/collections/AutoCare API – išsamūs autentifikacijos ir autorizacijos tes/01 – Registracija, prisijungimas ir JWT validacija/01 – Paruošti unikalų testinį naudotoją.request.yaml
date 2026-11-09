@@ -1,0 +1,34 @@
+$kind: http-request
+description: Kiekvienam paleidimui sugeneruoja unikalų el. paštą ir valstybinį numerį.
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{userEmail}}",
+      "password": "{{userPassword}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const tag = Date.now().toString();
+      pm.environment.set("runTag", tag);
+      pm.environment.set("userEmail", `postman.${tag}@autocare.test`);
+      pm.environment.set("userPassword", "PostmanTest123!");
+      pm.environment.set("userPlate", `PM${tag.slice(-10)}`);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Registracija sukuria User – HTTP 201", function () {
+          pm.response.to.have.status(201);
+      });
+      const d = pm.response.json();
+      pm.expect(d.accessToken).to.be.a("string").and.not.empty;
+      pm.expect(d.refreshToken).to.be.a("string").and.not.empty;
+      pm.environment.set("userAccessToken", d.accessToken);
+      pm.environment.set("userRefreshToken", d.refreshToken);
+    language: text/javascript
+order: 1000

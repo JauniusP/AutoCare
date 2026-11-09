@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/maintenance-records/{{userRecordId}}"
+method: GET
+headers:
+  Authorization: Bearer {{userAccessToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Savas įrašas pasiekiamas – HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 12000

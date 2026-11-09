@@ -1,0 +1,32 @@
+$kind: http-request
+description: Naudoja aplinkos adminEmail ir adminPassword. Jei admin slaptažodis nenustatytas User Secrets, užklausa nepavyks.
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{adminEmail}}",
+      "password": "{{adminPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Admin prisijungia – HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+      const d = pm.response.json();
+      pm.expect(d.accessToken, "accessToken").to.be.a("string").and.not.empty;
+      pm.expect(d.refreshToken, "refreshToken").to.be.a("string").and.not.empty;
+      pm.environment.set("adminAccessToken", d.accessToken);
+      pm.environment.set("adminRefreshToken", d.refreshToken);
+      pm.environment.set("adminAccessTokenExpiresAt", d.accessTokenExpiresAt);
+      const now = Date.now();
+      const accessExpiry = new Date(d.accessTokenExpiresAt).getTime();
+      const refreshExpiry = new Date(d.refreshTokenExpiresAt).getTime();
+      pm.test("Access Token galioja trumpiau nei 16 min.", function () { pm.expect(accessExpiry).to.be.above(now).and.below(now + 16 * 60 * 1000); });
+      pm.test("Refresh Token galioja ilgiau nei Access Token, iki 8 dienų.", function () { pm.expect(refreshExpiry).to.be.above(accessExpiry).and.below(now + 8 * 24 * 60 * 60 * 1000); });
+    language: text/javascript
+order: 1000

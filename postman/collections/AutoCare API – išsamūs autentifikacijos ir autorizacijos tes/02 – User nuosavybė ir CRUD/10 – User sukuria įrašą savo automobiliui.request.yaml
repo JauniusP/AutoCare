@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{userCarId}}/maintenance-records"
+method: POST
+headers:
+  Authorization: Bearer {{userAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "date": "2026-10-20T00:00:00Z",
+      "mileage": 250000,
+      "description": "Postman authorization test {{runTag}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Savo automobilio įrašas sukuriamas – HTTP 201", function () {
+          pm.response.to.have.status(201);
+      });
+      const d = pm.response.json();
+      pm.expect(d.id).to.be.a("number");
+      pm.environment.set("userRecordId", String(d.id));
+    language: text/javascript
+order: 10000

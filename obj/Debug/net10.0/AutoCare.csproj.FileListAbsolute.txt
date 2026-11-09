@@ -194,7 +194,6 @@ C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\Auto
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\AutoCare.MvcApplicationPartsAssemblyInfo.cs
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\AutoCare.xml
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\AutoCare.xml
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\dotnet-watch\Microsoft.NET.Sdk.BlazorWeb.DotNetWatch.lib.module.js
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\dotnet-watch\Microsoft.NET.Sdk.BlazorWeb.DotNetWatch.BrowserTools.js
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\dotnet-watch\Microsoft.NET.Sdk.BlazorWeb.DotNetWatch.BrowserTools.Config.js
@@ -207,3 +206,13 @@ C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\Auto
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\21gmxvneja-{0}-lvkpp2i49p-lvkpp2i49p.gz
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\5ciqjx84ip-{0}-scyj3pnqhf-scyj3pnqhf.gz
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\tou8rpfs8x-{0}-3u464gputd-3u464gputd.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\Microsoft.IdentityModel.Logging.dll
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

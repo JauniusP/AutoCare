@@ -1,0 +1,12 @@
+name: AutoCare Local
+values:
+  - key: baseUrl
+    value: 'https://localhost:7030'
+  - key: adminEmail
+    value: admin@autocare.com
+  - key: adminPassword
+    value: ''
+  - key: mechanicEmail
+    value: mechanic@autocare.com
+  - key: mechanicPassword
+    value: ''

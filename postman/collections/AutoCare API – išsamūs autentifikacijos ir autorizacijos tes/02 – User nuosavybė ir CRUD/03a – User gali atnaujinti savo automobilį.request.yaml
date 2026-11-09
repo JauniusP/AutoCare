@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{userCarId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{userAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "make": "Audi",
+      "model": "A4 Postman Test Updated",
+      "year": 2006,
+      "licensePlate": "{{userPlate}}",
+      "vin": "WAUZZZ8E26A123456",
+      "mileage": 250001
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Savo automobilio redagavimas leidžiamas", function () { pm.response.to.have.status(204); });
+    language: text/javascript
+order: 24000

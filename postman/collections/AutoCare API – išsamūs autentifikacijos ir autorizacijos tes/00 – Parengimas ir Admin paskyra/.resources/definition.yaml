@@ -1,0 +1,3 @@
+$kind: collection
+description: Prisijungia administratorius ir pasiima pradinius ID iš DB. Reikalinga veikianti Admin paskyra ir jos slaptažodis aplinkoje.
+order: 1000

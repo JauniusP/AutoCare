@@ -1,0 +1,17 @@
+$kind: http-request
+name: 02 – /me patvirtina Mechanic vaidmenį
+url: "{{baseUrl}}/api/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{mechanicAccessToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Mechanic rolė patvirtinta – HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+      const d = pm.response.json();
+      pm.expect(d.roles).to.include("Mechanic");
+      pm.expect(d.roles).to.not.include("Admin");
+    language: text/javascript
+order: 2000

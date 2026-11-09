@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services/{{userServiceId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{userAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maintenanceRecordId": {{adminRecordId}},
+      "name": "Cross owner service",
+      "description": "Must fail",
+      "price": 10
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Paslaugos perkėlimas į svetimą įrašą atmetamas – HTTP 404", function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript
+order: 22000

@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services/{{mechanicServiceId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{mechanicAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maintenanceRecordId": {{mechanicRecordId}},
+      "name": "Mechanic test service updated",
+      "description": "Updated by mechanic",
+      "price": 50
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Mechanic gali atnaujinti paslaugą", function () { pm.response.to.have.status(204); });
+    language: text/javascript
+order: 11000

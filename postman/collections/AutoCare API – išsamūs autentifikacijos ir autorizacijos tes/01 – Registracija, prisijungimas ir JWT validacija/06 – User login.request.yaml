@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{userEmail}}",
+      "password": "{{userPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("User prisijungia – HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+      const d = pm.response.json();
+      pm.expect(d.accessToken).to.be.a("string").and.not.empty;
+      pm.expect(d.refreshToken).to.be.a("string").and.not.empty;
+      pm.environment.set("userAccessToken", d.accessToken);
+      pm.environment.set("userRefreshToken", d.refreshToken);
+      const now = Date.now();
+      const accessExpiry = new Date(d.accessTokenExpiresAt).getTime();
+      const refreshExpiry = new Date(d.refreshTokenExpiresAt).getTime();
+      pm.test("Access Token galiojimo trukmė trumpa", function () { pm.expect(accessExpiry).to.be.above(now).and.below(now + 16 * 60 * 1000); });
+      pm.test("Refresh Token galioja ilgiau už Access Token", function () { pm.expect(refreshExpiry).to.be.above(accessExpiry); });
+    language: text/javascript
+order: 6000

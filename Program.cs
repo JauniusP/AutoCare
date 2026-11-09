@@ -1,8 +1,17 @@
 using AutoCare.Data;
+using AutoCare.Models;
+using AutoCare.Services;
+using Microsoft.OpenApi;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using System.Reflection;
+using System.Security.Claims;
+using System.Text;
 using System.Text.Json.Serialization;
+using System.IdentityModel.Tokens.Jwt;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +22,20 @@ builder.Services.AddSwaggerGen(options =>
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
 
     options.IncludeXmlComments(xmlPath);
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Įveskite JWT Access Token."
+    });
+
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
 });
 
 builder.Services.AddControllers()
@@ -44,8 +67,125 @@ builder.Services.AddDbContext<AutoCareDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services
+    .AddIdentityCore<ApplicationUser>(options =>
+    {
+        // El. paštas turi būti unikalus.
+        options.User.RequireUniqueEmail = true;
+
+        // Slaptažodžio reikalavimai.
+        options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireNonAlphanumeric = true;
+
+        // Apsauga nuo pakartotinių nesėkmingų bandymų.
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan =
+            TimeSpan.FromMinutes(10);
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<AutoCareDbContext>()
+    .AddDefaultTokenProviders();
+
+var jwtSecret = builder.Configuration["JwtSettings:Secret"]
+    ?? throw new InvalidOperationException(
+        "Nenurodytas JWT pasirašymo raktas.");
+
+var jwtKey = Convert.FromBase64String(jwtSecret);
+
+if (jwtKey.Length < 32)
+{
+    throw new InvalidOperationException(
+        "JWT raktas turi būti bent 256 bitų ilgio.");
+}
+
+var jwtIssuer = builder.Configuration["JwtSettings:Issuer"]
+    ?? throw new InvalidOperationException(
+        "Nenurodytas JWT Issuer.");
+
+var jwtAudience = builder.Configuration["JwtSettings:Audience"]
+    ?? throw new InvalidOperationException(
+        "Nenurodytas JWT Audience.");
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = jwtIssuer,
+
+                ValidateAudience = true,
+                ValidAudience = jwtAudience,
+
+                ValidateLifetime = true,
+
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey =
+                    new SymmetricSecurityKey(jwtKey),
+
+                ClockSkew = TimeSpan.FromSeconds(30),
+
+                NameClaimType = ClaimTypes.Name,
+                RoleClaimType = ClaimTypes.Role
+            };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var userId =
+                    context.Principal?.FindFirstValue(
+                        ClaimTypes.NameIdentifier)
+                    ?? context.Principal?.FindFirstValue(
+                        JwtRegisteredClaimNames.Sub);
+
+                var tokenSecurityStamp =
+                    context.Principal?.FindFirstValue("security_stamp");
+
+                if (string.IsNullOrWhiteSpace(userId) ||
+                    string.IsNullOrWhiteSpace(tokenSecurityStamp))
+                {
+                    context.Fail("JWT neturi privalomų naudotojo duomenų.");
+                    return;
+                }
+
+                var userManager = context.HttpContext.RequestServices
+                    .GetRequiredService<UserManager<ApplicationUser>>();
+
+                var user = await userManager.FindByIdAsync(userId);
+
+                if (user == null)
+                {
+                    context.Fail("Naudotojas nerastas.");
+                    return;
+                }
+
+                var currentSecurityStamp =
+                    await userManager.GetSecurityStampAsync(user);
+
+                if (!string.Equals(
+                    tokenSecurityStamp,
+                    currentSecurityStamp,
+                    StringComparison.Ordinal))
+                {
+                    context.Fail("JWT tokenas atšauktas.");
+                }
+            }
+        };
+    });
+
+builder.Services.AddAuthorization();
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddScoped<TokenService>();
 
 var app = builder.Build();
 
@@ -59,11 +199,21 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
 
-    var dbContext = services.GetRequiredService<AutoCareDbContext>();
+    var dbContext =
+        services.GetRequiredService<AutoCareDbContext>();
 
-    await DbInitializer.InitializeAsync(dbContext);
+    var userManager =
+        services.GetRequiredService<UserManager<ApplicationUser>>();
+
+    var roleManager =
+        services.GetRequiredService<RoleManager<IdentityRole>>();
+
+    await DbInitializer.InitializeAsync(
+        dbContext,
+        userManager,
+        roleManager,
+        app.Configuration);
 }
-
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
@@ -75,6 +225,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services/{{userServiceId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{userAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maintenanceRecordId": {{userRecordId}},
+      "name": "Postman alyvos keitimas – atnaujinta",
+      "description": "Atnaujinta testinė paslauga",
+      "price": 70
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Savos paslaugos atnaujinimas leidžiamas", function () { pm.response.to.have.status(204); });
+    language: text/javascript
+order: 29000

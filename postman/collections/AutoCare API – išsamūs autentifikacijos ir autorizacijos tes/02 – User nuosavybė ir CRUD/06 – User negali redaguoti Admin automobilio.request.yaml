@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{adminCarId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{userAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "make": "Modified",
+      "model": "Forbidden",
+      "year": 2020,
+      "licensePlate": "FORBIDDEN1",
+      "mileage": 1000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Svetimo automobilio redagavimas atmetamas – HTTP 404", function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript
+order: 6000

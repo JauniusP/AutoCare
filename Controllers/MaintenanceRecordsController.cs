@@ -4,11 +4,15 @@ using AutoCare.Models;
 using Microsoft.AspNetCore.Mvc;
 using AutoCare.DTOs;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace AutoCare.Controllers;
 
 [ApiController]
 [Route("api/maintenance-records")]
+[Authorize]
 public class MaintenanceRecordsController : ControllerBase
 {
     private readonly AutoCareDbContext _context;
@@ -89,8 +93,8 @@ public class MaintenanceRecordsController : ControllerBase
             });
         }
 
-        var carExists = await _context.Cars
-            .AnyAsync(c => c.Id == carId);
+        var carExists = await GetAccessibleCars()
+    .AnyAsync(c => c.Id == carId);
 
         if (!carExists)
             return NotFound("Automobilis nerastas.");
@@ -193,8 +197,8 @@ public class MaintenanceRecordsController : ControllerBase
         int carId,
         int recordId)
     {
-        var recordExists = await _context.MaintenanceRecords
-            .AnyAsync(r => r.Id == recordId && r.CarId == carId);
+        var recordExists = await GetAccessibleRecords()
+    .AnyAsync(r => r.Id == recordId && r.CarId == carId);
 
         if (!recordExists)
         {
@@ -226,7 +230,7 @@ public class MaintenanceRecordsController : ControllerBase
         int id)
     {
 
-        var record = await _context.MaintenanceRecords
+        var record = await GetAccessibleRecords()
             .AsNoTracking()
             .Where(r => r.Id == id)
             .Select(r => new MaintenanceRecordResponseDto
@@ -277,8 +281,8 @@ public class MaintenanceRecordsController : ControllerBase
         int carId,
         MaintenanceRecordCreateDto dto)
     {
-        var car = await _context.Cars
-            .FirstOrDefaultAsync(c => c.Id == carId);
+        var car = await GetAccessibleCars()
+    .FirstOrDefaultAsync(c => c.Id == carId);
 
         if (car == null)
             return NotFound("Automobilis nerastas.");
@@ -352,21 +356,37 @@ public class MaintenanceRecordsController : ControllerBase
     int id,
     MaintenanceRecordUpdateDto dto)
     {
-        var record = await _context.MaintenanceRecords.FindAsync(id);
+        // Pirmiausia patikriname, ar naudotojas gali redaguoti
+        // šį techninės priežiūros įrašą.
+        var record = await GetAccessibleRecords()
+            .FirstOrDefaultAsync(r => r.Id == id);
 
         if (record == null)
         {
             return NotFound(new
             {
-                message = $"Paslauga su ID {id} nerasta."
+                message = $"Priežiūros įrašas su ID {id} nerastas."
             });
         }
 
-        var carExists = await _context.Cars
+        // Patikriname, ar nurodytas automobilis egzistuoja.
+        var targetCarExists = await _context.Cars
             .AnyAsync(c => c.Id == dto.CarId);
 
-        if (!carExists)
+        if (!targetCarExists)
+        {
             return BadRequest("Nurodytas automobilis neegzistuoja.");
+        }
+
+        // Patikriname, ar naudotojas turi prieigą
+        // prie automobilio, kuriam norima priskirti įrašą.
+        var targetCarAccessible = await GetAccessibleCars()
+            .AnyAsync(c => c.Id == dto.CarId);
+
+        if (!targetCarAccessible)
+        {
+            return NotFound("Automobilis nerastas.");
+        }
 
         record.CarId = dto.CarId;
         record.Date = dto.Date.ToDateTime(
@@ -391,19 +411,67 @@ public class MaintenanceRecordsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteMaintenanceRecord(int id)
     {
-        var record = await _context.MaintenanceRecords.FindAsync(id);
+        var record = await GetAccessibleRecords()
+            .FirstOrDefaultAsync(r => r.Id == id);
 
         if (record == null)
         {
             return NotFound(new
             {
-                message = $"Paslauga su ID {id} nerasta."
+                message = $"Priežiūros įrašas su ID {id} nerastas."
             });
         }
 
         _context.MaintenanceRecords.Remove(record);
+
         await _context.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    private string? GetCurrentUserId()
+    {
+        return User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+    }
+
+    private IQueryable<Car> GetAccessibleCars()
+    {
+        var query = _context.Cars.AsQueryable();
+
+        // Admin ir Mechanic gali pasiekti visus automobilius.
+        if (User.IsInRole("Admin") || User.IsInRole("Mechanic"))
+        {
+            return query;
+        }
+
+        var userId = GetCurrentUserId();
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return query.Where(c => false);
+        }
+
+        return query.Where(c => c.UserId == userId);
+    }
+
+    private IQueryable<MaintenanceRecord> GetAccessibleRecords()
+    {
+        var query = _context.MaintenanceRecords.AsQueryable();
+
+        // Admin ir Mechanic gali pasiekti visus įrašus.
+        if (User.IsInRole("Admin") || User.IsInRole("Mechanic"))
+        {
+            return query;
+        }
+
+        var userId = GetCurrentUserId();
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return query.Where(r => false);
+        }
+
+        return query.Where(r => r.Car.UserId == userId);
     }
 }

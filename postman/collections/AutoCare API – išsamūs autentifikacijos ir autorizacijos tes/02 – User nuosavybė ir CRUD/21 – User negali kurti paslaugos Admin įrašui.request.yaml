@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services"
+method: POST
+headers:
+  Authorization: Bearer {{userAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maintenanceRecordId": {{adminRecordId}},
+      "name": "Forbidden service",
+      "description": "Must not create",
+      "price": 10
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Paslaugos kūrimas svetimam įrašui atmetamas – HTTP 404", function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript
+order: 21000

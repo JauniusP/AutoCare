@@ -1,13 +1,69 @@
-﻿
-using AutoCare.Models;
+﻿using AutoCare.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace AutoCare.Data;
 
 public static class DbInitializer
 {
-    public static async Task InitializeAsync(AutoCareDbContext context)
+    public static async Task InitializeAsync(
+        AutoCareDbContext context,
+        UserManager<ApplicationUser> userManager,
+        RoleManager<IdentityRole> roleManager,
+        IConfiguration configuration)
     {
+        // Sukuriame vaidmenis, jei jų dar nėra.
+        string[] roles = { "Admin", "Mechanic", "User" };
+
+        foreach (var role in roles)
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+            {
+                var roleResult = await roleManager.CreateAsync(
+                    new IdentityRole(role));
+
+                EnsureSuccess(roleResult);
+            }
+        }
+
+        // Sukuriame pradinį administratorių.
+        var adminEmail = configuration["AdminSeed:Email"]
+            ?? "admin@autocare.local";
+
+        var admin = await userManager.FindByEmailAsync(adminEmail);
+
+        if (admin == null)
+        {
+            var adminPassword = configuration["AdminSeed:Password"];
+
+            if (string.IsNullOrWhiteSpace(adminPassword))
+            {
+                throw new InvalidOperationException(
+                    "Nenurodytas pradinis administratoriaus slaptažodis.");
+            }
+
+            admin = new ApplicationUser
+            {
+                UserName = adminEmail,
+                Email = adminEmail,
+                EmailConfirmed = true
+            };
+
+            var createResult = await userManager.CreateAsync(
+                admin, adminPassword);
+
+            EnsureSuccess(createResult);
+        }
+
+        if (!await userManager.IsInRoleAsync(admin, "Admin"))
+        {
+            var roleResult = await userManager.AddToRoleAsync(
+                admin, "Admin");
+
+            EnsureSuccess(roleResult);
+        }
+
         var cars = new List<Car>
         {
             new() { Make = "Volkswagen", Model = "Passat", Year = 2019, LicensePlate = "JMN234", Vin = "WVWZZZ3CZKE123456", Mileage = 98000 },
@@ -30,12 +86,29 @@ public static class DbInitializer
 
         await context.SaveChangesAsync();
 
+        // Esamus automobilius be savininko priskiriame administratoriui.
+        var carsWithoutOwner = await context.Cars
+            .Where(car => car.UserId == null)
+            .ToListAsync();
+
+        foreach (var car in carsWithoutOwner)
+        {
+            car.UserId = admin.Id;
+        }
+
+        await context.SaveChangesAsync();
+
 
         var records = new[]
         {
-            (Plate: "ABC123", Date: new DateTime(2026, 1, 15), Mileage: 118000, Description: "Variklio alyvos ir filtrų keitimas"),
-            (Plate: "ABC123", Date: new DateTime(2026, 4, 20), Mileage: 122000, Description: "Stabdžių sistemos patikra"),
-            (Plate: "DEF456", Date: new DateTime(2026, 2, 10), Mileage: 85000, Description: "Periodinė techninė priežiūra"),
+            (Plate: "JMN234", Date: new DateTime(2026, 1, 15),
+    Mileage: 118000, Description: "Variklio alyvos ir filtrų keitimas"),
+
+(Plate: "JKL321", Date: new DateTime(2026, 4, 20),
+    Mileage: 122000, Description: "Stabdžių sistemos patikra"),
+
+(Plate: "MNP456", Date: new DateTime(2026, 2, 10),
+    Mileage: 85000, Description: "Periodinė techninė priežiūra"),
             (Plate: "GHI789", Date: new DateTime(2026, 3, 5), Mileage: 152000, Description: "Pakabos patikra"),
             (Plate: "JMN234", Date: new DateTime(2026, 1, 25), Mileage: 95000, Description: "Variklio alyvos keitimas"),
             (Plate: "JMN234", Date: new DateTime(2026, 5, 12), Mileage: 98000, Description: "Padangų keitimas"),
@@ -117,5 +190,18 @@ public static class DbInitializer
         }
 
         await context.SaveChangesAsync();
+    }
+
+    private static void EnsureSuccess(IdentityResult result)
+    {
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(
+                "; ",
+                result.Errors.Select(error =>
+                    $"{error.Code}: {error.Description}"));
+
+            throw new InvalidOperationException(errors);
+        }
     }
 }

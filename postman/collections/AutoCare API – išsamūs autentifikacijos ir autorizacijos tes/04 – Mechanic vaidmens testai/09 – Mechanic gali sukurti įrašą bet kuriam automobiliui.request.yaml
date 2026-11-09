@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{adminCarId}}/maintenance-records"
+method: POST
+headers:
+  Authorization: Bearer {{mechanicAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "date": "2026-10-23",
+      "mileage": 100000,
+      "description": "Postman mechanic role test"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Mechanic gali sukurti priežiūros įrašą", function () { pm.response.to.have.status(201); });
+      const d = pm.response.json();
+      pm.expect(d.id).to.be.a("number");
+      pm.environment.set("mechanicRecordId", String(d.id));
+    language: text/javascript
+order: 9000

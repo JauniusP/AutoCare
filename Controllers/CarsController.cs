@@ -4,11 +4,15 @@ using AutoCare.Models;
 using Microsoft.AspNetCore.Mvc;
 using AutoCare.DTOs;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace AutoCare.Controllers;
 
 [ApiController]
 [Route("api/cars")]
+[Authorize]
 public class CarsController : ControllerBase
 {
     private readonly AutoCareDbContext _context;
@@ -39,9 +43,8 @@ public class CarsController : ControllerBase
                 "page turi būti bent 1, o pageSize turi būti nuo 1 iki 100.");
         }
 
-        var query = _context.Cars
-            .AsNoTracking()
-            .AsQueryable();
+        var query = GetAccessibleCars()
+    .AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(make))
         {
@@ -119,7 +122,7 @@ public class CarsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CarResponseDto>> GetCar(int id)
     {
-        var car = await _context.Cars
+        var car = await GetAccessibleCars()
             .AsNoTracking()
             .Where(c => c.Id == id)
             .Select(c => new CarResponseDto
@@ -176,9 +179,9 @@ public class CarsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<object>> GetCarHistory(int id)
     {
-        var car = await _context.Cars
-            .AsNoTracking()
-            .Where(c => c.Id == id)
+        var car = await GetAccessibleCars()
+    .AsNoTracking()
+    .Where(c => c.Id == id)
             .Select(c => new
             {
                 c.Id,
@@ -256,10 +259,18 @@ public class CarsController : ControllerBase
     /// <response code="201">Automobilis sukurtas.</response>
     /// <response code="400">Pateikti netinkami duomenys.</response>
     [HttpPost]
-    [ProducesResponseType(typeof(Car), StatusCodes.Status201Created)]
+    [Authorize(Roles = "Admin,User")]
+    [ProducesResponseType(typeof(CarResponseDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<Car>> CreateCar(CarWriteDto dto)
+    public async Task<ActionResult<CarResponseDto>> CreateCar(CarWriteDto dto)
     {
+        var userId = GetCurrentUserId();
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
         bool exists = await _context.Cars
             .AnyAsync(c => c.LicensePlate == dto.LicensePlate);
 
@@ -278,16 +289,31 @@ public class CarsController : ControllerBase
             Year = dto.Year,
             LicensePlate = dto.LicensePlate,
             Vin = dto.Vin,
-            Mileage = dto.Mileage
+            Mileage = dto.Mileage,
+
+            // Savininkas nustatomas pagal prisijungusį naudotoją.
+            UserId = userId
         };
 
         _context.Cars.Add(car);
+
         await _context.SaveChangesAsync();
+
+        var response = new CarResponseDto
+        {
+            Id = car.Id,
+            Make = car.Make,
+            Model = car.Model,
+            Year = car.Year,
+            LicensePlate = car.LicensePlate,
+            Vin = car.Vin,
+            Mileage = car.Mileage
+        };
 
         return CreatedAtAction(
             nameof(GetCar),
             new { id = car.Id },
-            car);
+            response);
     }
 
     /// <summary>
@@ -299,6 +325,7 @@ public class CarsController : ControllerBase
     /// <response code="400">URL ir JSON ID nesutampa arba duomenys netinkami.</response>
     /// <response code="404">Automobilis nerastas.</response>
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin,User")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -306,7 +333,23 @@ public class CarsController : ControllerBase
     int id,
     CarWriteDto dto)
     {
-        var car = await _context.Cars.FindAsync(id);
+        var query = _context.Cars.AsQueryable();
+
+        // Administratorius gali redaguoti visus automobilius.
+        // Paprastas naudotojas – tik savo.
+        if (!User.IsInRole("Admin"))
+        {
+            var userId = GetCurrentUserId();
+
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Unauthorized();
+            }
+
+            query = query.Where(c => c.UserId == userId);
+        }
+
+        var car = await query.FirstOrDefaultAsync(c => c.Id == id);
 
         if (car == null)
         {
@@ -347,11 +390,28 @@ public class CarsController : ControllerBase
     /// <response code="204">Automobilis ištrintas.</response>
     /// <response code="404">Automobilis nerastas.</response>
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin,User")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteCar(int id)
     {
-        var car = await _context.Cars.FindAsync(id);
+        var query = _context.Cars.AsQueryable();
+
+        // Administratorius gali ištrinti visus automobilius.
+        // Paprastas naudotojas – tik savo.
+        if (!User.IsInRole("Admin"))
+        {
+            var userId = GetCurrentUserId();
+
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Unauthorized();
+            }
+
+            query = query.Where(c => c.UserId == userId);
+        }
+
+        var car = await query.FirstOrDefaultAsync(c => c.Id == id);
 
         if (car == null)
         {
@@ -362,8 +422,36 @@ public class CarsController : ControllerBase
         }
 
         _context.Cars.Remove(car);
+
         await _context.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    private string? GetCurrentUserId()
+    {
+        return User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+    }
+
+    private IQueryable<Car> GetAccessibleCars()
+    {
+        var query = _context.Cars.AsQueryable();
+
+        // Administratorius ir mechanikas mato visus automobilius.
+        if (User.IsInRole("Admin") || User.IsInRole("Mechanic"))
+        {
+            return query;
+        }
+
+        // Paprastas naudotojas mato tik savo automobilius.
+        var userId = GetCurrentUserId();
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return query.Where(car => false);
+        }
+
+        return query.Where(car => car.UserId == userId);
     }
 }

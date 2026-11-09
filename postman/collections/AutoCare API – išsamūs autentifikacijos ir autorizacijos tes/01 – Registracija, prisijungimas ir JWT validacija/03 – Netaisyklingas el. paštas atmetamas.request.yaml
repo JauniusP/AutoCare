@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "not-an-email",
+      "password": "PostmanTest123!"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Netaisyklingas el. paštas atmetamas – HTTP 400", function () {
+          pm.response.to.have.status(400);
+      });
+      pm.expect(pm.response.text()).to.not.be.empty;
+    language: text/javascript
+order: 3000

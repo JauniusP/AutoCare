@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/refresh"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{logoutBRefresh}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Kitos sesijos Refresh Token atšauktas – HTTP 401", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 6000

@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{logoutBAccess}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Access Token B atšauktas – HTTP 401", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 5000
