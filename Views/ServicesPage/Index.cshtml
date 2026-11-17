@@ -1,0 +1,288 @@
+﻿@{
+    ViewData["Title"] = "Paslaugos";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/pages/services.css"
+          asp-append-version="true" />
+}
+
+<div class="services-page">
+
+    <div class="container">
+
+        <!-- PAGE HEADING -->
+        <section class="services-heading">
+
+            <div>
+                <span class="services-eyebrow">
+                    AUTOCARE VALDYMAS
+                </span>
+
+                <h1>Paslaugos</h1>
+
+                <p>
+                    Peržiūrėkite ir valdykite automobiliams
+                    atliktas remonto bei priežiūros paslaugas.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="services-add-button"
+                    id="addServiceButton">
+                <span>+</span>
+                Pridėti paslaugą
+            </button>
+
+        </section>
+
+        <!-- FILTERS -->
+        <section class="services-toolbar">
+
+            <div class="services-search">
+
+                <svg viewBox="0 0 24 24"
+                     width="20"
+                     height="20"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2">
+
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="M16 16L21 21"/>
+
+                </svg>
+
+                <input type="search"
+                       id="servicesSearch"
+                       placeholder="Ieškoti pagal paslaugos pavadinimą..."
+                       aria-label="Ieškoti paslaugų" />
+
+            </div>
+
+            <select id="servicesRecordFilter"
+                    class="form-select"
+                    aria-label="Filtruoti pagal priežiūros įrašą">
+
+                <option value="">Visi priežiūros įrašai</option>
+
+            </select>
+
+            <span id="servicesCount" class="services-count">
+                Kraunama...
+            </span>
+
+        </section>
+
+        <!-- MESSAGES -->
+        <div id="servicesMessage"
+             class="services-message"
+             role="status"
+             aria-live="polite">
+        </div>
+
+        <!-- SERVICES LIST -->
+        <section id="servicesList" class="services-grid">
+
+            <div class="services-loading">
+                <span class="loading-spinner"></span>
+                Kraunamos paslaugos...
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             ADD / EDIT SERVICE MODAL
+        ================================== -->
+
+        <div class="modal fade"
+             id="serviceModal"
+             tabindex="-1"
+             aria-labelledby="serviceModalTitle"
+             aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content services-modal-content">
+
+                    <div class="modal-header">
+
+                        <div>
+                            <h5 class="modal-title" id="serviceModalTitle">
+                                Pridėti paslaugą
+                            </h5>
+
+                            <p class="services-modal-subtitle">
+                                Užpildykite atliktos paslaugos informaciją
+                            </p>
+                        </div>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Uždaryti">
+                        </button>
+
+                    </div>
+
+                    <form id="serviceForm">
+
+                        <div class="modal-body">
+
+                            <input type="hidden" id="serviceId" />
+
+                            <div class="services-form-group">
+
+                                <label for="serviceMaintenanceRecord">
+                                    Priežiūros įrašas *
+                                </label>
+
+                                <select id="serviceMaintenanceRecord"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">
+                                        Pasirinkite priežiūros įrašą
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="services-form-group">
+
+                                <label for="serviceName">
+                                    Paslaugos pavadinimas *
+                                </label>
+
+                                <input type="text"
+                                       id="serviceName"
+                                       class="form-control"
+                                       maxlength="100"
+                                       placeholder="Pvz., Variklio alyvos keitimas"
+                                       required />
+
+                            </div>
+
+                            <div class="services-form-group">
+
+                                <label for="serviceDescription">
+                                    Aprašymas
+                                </label>
+
+                                <textarea id="serviceDescription"
+                                          class="form-control"
+                                          rows="3"
+                                          maxlength="500"
+                                          placeholder="Papildoma informacija apie atliktą paslaugą..."></textarea>
+
+                            </div>
+
+                            <div class="services-form-group">
+
+                                <label for="servicePrice">
+                                    Kaina (€) *
+                                </label>
+
+                                <input type="number"
+                                       id="servicePrice"
+                                       class="form-control"
+                                       min="0"
+                                       max="1000000"
+                                       step="0.01"
+                                       placeholder="Pvz., 45.00"
+                                       required />
+
+                            </div>
+
+                            <p class="services-form-note">
+                                * Privalomi laukai
+                            </p>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="services-cancel-button"
+                                    data-bs-dismiss="modal">
+                                Atšaukti
+                            </button>
+
+                            <button type="submit"
+                                    class="services-save-button"
+                                    id="saveServiceButton">
+                                Išsaugoti
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================
+             DELETE SERVICE MODAL
+        ================================== -->
+
+        <div class="modal fade"
+             id="deleteServiceModal"
+             tabindex="-1"
+             aria-labelledby="deleteServiceModalTitle"
+             aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content services-modal-content">
+
+                    <div class="modal-body delete-service-body">
+
+                        <div class="delete-service-icon">!</div>
+
+                        <h5 id="deleteServiceModalTitle">
+                            Ištrinti paslaugą?
+                        </h5>
+
+                        <p id="deleteServiceDescription">
+                            Ar tikrai norite ištrinti šią paslaugą?
+                        </p>
+
+                        <div class="delete-service-actions">
+
+                            <button type="button"
+                                    class="services-cancel-button"
+                                    data-bs-dismiss="modal">
+                                Atšaukti
+                            </button>
+
+                            <button type="button"
+                                    class="services-delete-button"
+                                    id="confirmDeleteServiceButton">
+                                Ištrinti
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/services.js"
+            asp-append-version="true"></script>
+}

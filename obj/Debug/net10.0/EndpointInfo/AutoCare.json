@@ -496,6 +496,53 @@
         }
       }
     },
+    "/cars": {
+      "get": {
+        "tags": [
+          "CarsPage"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/cars/{id}": {
+      "get": {
+        "tags": [
+          "CarsPage"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/maintenance": {
+      "get": {
+        "tags": [
+          "MaintenancePage"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/cars/{carId}/maintenance-records": {
       "get": {
         "tags": [
@@ -1318,6 +1365,18 @@
           }
         }
       }
+    },
+    "/services": {
+      "get": {
+        "tags": [
+          "ServicesPage"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1899,10 +1958,19 @@
       "name": "Cars"
     },
     {
+      "name": "CarsPage"
+    },
+    {
+      "name": "MaintenancePage"
+    },
+    {
       "name": "MaintenanceRecords"
     },
     {
       "name": "Services"
+    },
+    {
+      "name": "ServicesPage"
     }
   ]
 }

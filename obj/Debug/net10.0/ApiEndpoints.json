@@ -749,6 +749,32 @@
     ]
   },
   {
+    "ContainingType": "AutoCare.Controllers.CarsPageController",
+    "Method": "Index",
+    "RelativePath": "cars",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AutoCare.Controllers.CarsPageController",
+    "Method": "Details",
+    "RelativePath": "cars/{id}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "AutoCare.Controllers.AuthPageController",
     "Method": "Login",
     "RelativePath": "login",
@@ -759,9 +785,29 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "AutoCare.Controllers.MaintenancePageController",
+    "Method": "Index",
+    "RelativePath": "maintenance",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "AutoCare.Controllers.AuthPageController",
     "Method": "Register",
     "RelativePath": "register",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AutoCare.Controllers.ServicesPageController",
+    "Method": "Index",
+    "RelativePath": "services",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,

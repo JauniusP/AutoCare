@@ -1,0 +1,290 @@
+﻿@{
+    ViewData["Title"] = "Mano automobiliai";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/pages/cars.css"
+          asp-append-version="true" />
+}
+
+<div class="cars-page">
+
+    <div class="container">
+
+        <!-- Page heading -->
+        <section class="cars-heading">
+
+            <div>
+                <span class="cars-eyebrow">
+                    AUTOCARE VALDYMAS
+                </span>
+
+                <h1>Mano automobiliai</h1>
+
+                <p>
+                    Čia galite peržiūrėti ir valdyti savo transporto priemones.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="cars-add-button"
+                    id="addCarButton">
+
+                <span>+</span>
+                Pridėti automobilį
+
+            </button>
+
+        </section>
+
+        <!-- Search -->
+        <section class="cars-toolbar">
+
+            <div class="cars-search">
+
+                <svg viewBox="0 0 24 24"
+                     width="20"
+                     height="20"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2">
+
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M16 16L21 21" />
+
+                </svg>
+
+                <input type="search"
+                       id="carsSearch"
+                       placeholder="Ieškoti pagal gamintoją arba modelį..."
+                       aria-label="Ieškoti automobilių" />
+
+            </div>
+
+            <span id="carsCount" class="cars-count">
+                Kraunama...
+            </span>
+
+        </section>
+
+        <!-- Feedback -->
+        <div id="carsMessage"
+             class="cars-message"
+             role="status"
+             aria-live="polite">
+        </div>
+
+        <!-- Cars list -->
+        <section class="cars-content">
+
+            <div id="carsList" class="cars-grid">
+
+                <div class="cars-loading">
+                    <span class="loading-spinner"></span>
+                    Kraunami automobiliai...
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Add / Edit Car Modal -->
+        <div class="modal fade" id="carModal" tabindex="-1"
+             aria-labelledby="carModalTitle" aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+
+                <div class="modal-content cars-modal-content">
+
+                    <div class="modal-header">
+
+                        <div>
+                            <h5 class="modal-title" id="carModalTitle">
+                                Pridėti automobilį
+                            </h5>
+
+                            <p class="modal-subtitle">
+                                Užpildykite automobilio informaciją
+                            </p>
+                        </div>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Uždaryti">
+                        </button>
+
+                    </div>
+
+                    <form id="carForm">
+
+                        <div class="modal-body">
+
+                            <input type="hidden" id="carId" />
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <label for="carMake" class="form-label">
+                                        Gamintojas *
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="carMake"
+                                           maxlength="100"
+                                           placeholder="Pvz., Audi"
+                                           required />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="carModel" class="form-label">
+                                        Modelis *
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="carModel"
+                                           maxlength="100"
+                                           placeholder="Pvz., A4"
+                                           required />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="carYear" class="form-label">
+                                        Pagaminimo metai *
+                                    </label>
+
+                                    <input type="number"
+                                           class="form-control"
+                                           id="carYear"
+                                           min="1900"
+                                           max="2100"
+                                           placeholder="Pvz., 2018"
+                                           required />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="carPlate" class="form-label">
+                                        Valstybinis numeris *
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="carPlate"
+                                           maxlength="20"
+                                           placeholder="Pvz., ABC123"
+                                           required />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="carVin" class="form-label">
+                                        VIN kodas
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="carVin"
+                                           maxlength="17"
+                                           placeholder="17 simbolių VIN kodas" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="carMileage" class="form-label">
+                                        Rida (km) *
+                                    </label>
+
+                                    <input type="number"
+                                           class="form-control"
+                                           id="carMileage"
+                                           min="0"
+                                           max="2000000"
+                                           placeholder="Pvz., 150000"
+                                           required />
+                                </div>
+
+                            </div>
+
+                            <p class="cars-form-note">
+                                * Privalomi laukai
+                            </p>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="cars-cancel-button"
+                                    data-bs-dismiss="modal">
+                                Atšaukti
+                            </button>
+
+                            <button type="submit"
+                                    class="cars-save-button"
+                                    id="saveCarButton">
+                                Išsaugoti
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteCarModal" tabindex="-1"
+             aria-labelledby="deleteCarModalTitle" aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content cars-modal-content">
+
+                    <div class="modal-body delete-modal-body">
+
+                        <div class="delete-modal-icon">
+                            !
+                        </div>
+
+                        <h5 id="deleteCarModalTitle">
+                            Ištrinti automobilį?
+                        </h5>
+
+                        <p id="deleteCarDescription">
+                            Ar tikrai norite ištrinti šį automobilį?
+                        </p>
+
+                        <div class="delete-modal-actions">
+
+                            <button type="button"
+                                    class="cars-cancel-button"
+                                    data-bs-dismiss="modal">
+                                Atšaukti
+                            </button>
+
+                            <button type="button"
+                                    class="cars-delete-button"
+                                    id="confirmDeleteCarButton">
+                                Ištrinti
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/cars.js" asp-append-version="true"></script>
+}

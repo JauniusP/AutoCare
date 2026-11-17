@@ -1,0 +1,201 @@
+﻿@{
+    ViewData["Title"] = "Automobilio informacija";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/pages/car-details.css"
+          asp-append-version="true" />
+}
+
+<div class="car-details-page"
+     id="carDetailsPage"
+     data-car-id="@ViewData["CarId"]">
+
+    <div class="container">
+
+        <!-- BACK NAVIGATION -->
+        <a href="/cars" class="car-details-back">
+            <span>←</span>
+            Grįžti į automobilių sąrašą
+        </a>
+
+        <!-- LOADING -->
+        <div id="carDetailsLoading" class="car-details-loading">
+            <span class="loading-spinner"></span>
+            Kraunama automobilio informacija...
+        </div>
+
+        <!-- ERROR -->
+        <div id="carDetailsError"
+     class="car-details-error"
+     role="alert"
+     aria-live="polite"
+     hidden></div>
+
+        <!-- CONTENT -->
+        <div id="carDetailsContent" class="d-none">
+
+            <!-- CAR HERO -->
+            <section class="car-details-hero">
+
+                <div class="car-details-hero-main">
+
+                    <div class="car-details-icon">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8">
+
+                            <path d="M3 13L5.5 6.5C6 5.2 7 4.5 8.5 4.5H15.5C17 4.5 18 5.2 18.5 6.5L21 13"/>
+                            <path d="M2 13H22V19H2V13Z"/>
+                            <circle cx="6" cy="19" r="1.5"/>
+                            <circle cx="18" cy="19" r="1.5"/>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="car-details-title">
+
+                        <span class="car-details-eyebrow">
+                            AUTOMOBILIO INFORMACIJA
+                        </span>
+
+                        <h1 id="detailCarName">–</h1>
+
+                        <span id="detailCarPlate"
+                              class="car-details-plate">
+                            –
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <a href="/cars"
+                   class="car-details-back-button">
+                    Visi automobiliai
+                </a>
+
+            </section>
+
+
+            <!-- STATISTICS -->
+            <section class="car-details-statistics">
+
+                <div class="car-detail-stat">
+
+                    <span>Pagaminimo metai</span>
+
+                    <strong id="detailCarYear">–</strong>
+
+                </div>
+
+                <div class="car-detail-stat">
+
+                    <span>Rida</span>
+
+                    <strong id="detailCarMileage">–</strong>
+
+                </div>
+
+                <div class="car-detail-stat">
+
+                    <span>Priežiūros įrašai</span>
+
+                    <strong id="detailRecordCount">–</strong>
+
+                </div>
+
+                <div class="car-detail-stat">
+
+                    <span>Priežiūros išlaidos</span>
+
+                    <strong id="detailTotalExpenses">–</strong>
+
+                </div>
+
+            </section>
+
+
+            <!-- ADDITIONAL INFORMATION -->
+            <section class="car-details-section">
+
+                <div class="car-details-section-heading">
+
+                    <div>
+                        <h2>Automobilio duomenys</h2>
+
+                        <p>
+                            Pagrindinė transporto priemonės informacija
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="car-details-information">
+
+                    <div class="car-detail-field">
+                        <span>Gamintojas</span>
+                        <strong id="detailCarMake">–</strong>
+                    </div>
+
+                    <div class="car-detail-field">
+                        <span>Modelis</span>
+                        <strong id="detailCarModel">–</strong>
+                    </div>
+
+                    <div class="car-detail-field">
+                        <span>Valstybinis numeris</span>
+                        <strong id="detailCarLicensePlate">–</strong>
+                    </div>
+
+                    <div class="car-detail-field">
+                        <span>VIN kodas</span>
+                        <strong id="detailCarVin">–</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- MAINTENANCE HISTORY -->
+            <section class="car-details-section">
+
+                <div class="car-details-section-heading">
+
+                    <div>
+                        <h2>Priežiūros istorija</h2>
+
+                        <p>
+                            Visų atliktų remonto ir priežiūros darbų chronologija
+                        </p>
+                    </div>
+
+                    <span id="detailHistoryCount"
+                          class="history-count">
+                        0 įrašų
+                    </span>
+
+                </div>
+
+                <div id="carMaintenanceHistory"
+                     class="car-maintenance-history">
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/car-details.js"
+            asp-append-version="true"></script>
+}

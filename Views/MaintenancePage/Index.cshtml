@@ -1,0 +1,298 @@
+﻿@{
+    ViewData["Title"] = "Priežiūros istorija";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/pages/maintenance.css"
+          asp-append-version="true" />
+}
+
+<div class="maintenance-page">
+
+    <div class="container">
+
+        <!-- PAGE HEADING -->
+        <section class="maintenance-heading">
+
+            <div>
+                <span class="maintenance-eyebrow">
+                    AUTOCARE VALDYMAS
+                </span>
+
+                <h1>Priežiūros istorija</h1>
+
+                <p>
+                    Peržiūrėkite ir valdykite savo automobilių
+                    remonto bei techninės priežiūros įrašus.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="maintenance-add-button"
+                    id="addMaintenanceButton">
+
+                <span>+</span>
+                Pridėti įrašą
+
+            </button>
+
+        </section>
+
+
+        <!-- FILTER -->
+        <section class="maintenance-toolbar">
+
+            <select id="maintenanceCarFilter"
+                    class="form-select"
+                    aria-label="Pasirinkti automobilį">
+
+                <option value="">Visi automobiliai</option>
+
+            </select>
+
+            <span id="maintenanceCount">
+                Kraunama...
+            </span>
+
+        </section>
+
+
+        <!-- MESSAGES -->
+        <div id="maintenanceMessage"
+             class="maintenance-message"
+             role="status"
+             aria-live="polite">
+        </div>
+
+
+        <!-- MAINTENANCE LIST -->
+        <section id="maintenanceList"
+                 class="maintenance-list">
+
+            <div class="maintenance-loading">
+                Kraunama priežiūros istorija...
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             ADD / EDIT MAINTENANCE MODAL
+        ================================== -->
+
+        <div class="modal fade"
+             id="maintenanceModal"
+             tabindex="-1"
+             aria-labelledby="maintenanceModalTitle"
+             aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+
+                <div class="modal-content maintenance-modal-content">
+
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+
+                        <div>
+                            <h5 class="modal-title"
+                                id="maintenanceModalTitle">
+                                Pridėti priežiūros įrašą
+                            </h5>
+
+                            <p class="modal-subtitle">
+                                Užpildykite atliktų darbų informaciją
+                            </p>
+                        </div>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Uždaryti">
+                        </button>
+
+                    </div>
+
+
+                    <!-- Maintenance Form -->
+                    <form id="maintenanceForm">
+
+                        <div class="modal-body">
+
+                            <input type="hidden"
+                                   id="maintenanceId" />
+
+                            <div class="row g-3">
+
+                                <!-- Car -->
+                                <div class="col-12">
+
+                                    <label for="maintenanceCar"
+                                           class="form-label">
+                                        Automobilis *
+                                    </label>
+
+                                    <select id="maintenanceCar"
+                                            class="form-select"
+                                            required>
+
+                                        <option value="">
+                                            Pasirinkite automobilį
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+
+                                <!-- Date -->
+                                <div class="col-md-6">
+
+                                    <label for="maintenanceDate"
+                                           class="form-label">
+                                        Priežiūros data *
+                                    </label>
+
+                                    <input type="date"
+                                           id="maintenanceDate"
+                                           class="form-control"
+                                           required />
+
+                                </div>
+
+
+                                <!-- Mileage -->
+                                <div class="col-md-6">
+
+                                    <label for="maintenanceMileage"
+                                           class="form-label">
+                                        Rida (km) *
+                                    </label>
+
+                                    <input type="number"
+                                           id="maintenanceMileage"
+                                           class="form-control"
+                                           min="0"
+                                           max="2000000"
+                                           placeholder="Pvz., 150000"
+                                           required />
+
+                                </div>
+
+
+                                <!-- Description -->
+                                <div class="col-12">
+
+                                    <label for="maintenanceDescription"
+                                           class="form-label">
+                                        Atliktų darbų aprašymas *
+                                    </label>
+
+                                    <textarea id="maintenanceDescription"
+                                              class="form-control"
+                                              rows="4"
+                                              maxlength="1000"
+                                              placeholder="Aprašykite atliktus remonto arba priežiūros darbus..."
+                                              required></textarea>
+
+                                </div>
+
+                            </div>
+
+                            <p class="maintenance-form-note">
+                                * Privalomi laukai
+                            </p>
+
+                        </div>
+
+
+                        <!-- Modal Footer -->
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="maintenance-cancel-button"
+                                    data-bs-dismiss="modal">
+                                Atšaukti
+                            </button>
+
+                            <button type="submit"
+                                    class="maintenance-save-button"
+                                    id="saveMaintenanceButton">
+                                Išsaugoti
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================
+             DELETE MAINTENANCE MODAL
+        ================================== -->
+
+        <div class="modal fade"
+             id="deleteMaintenanceModal"
+             tabindex="-1"
+             aria-labelledby="deleteMaintenanceModalTitle"
+             aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content maintenance-modal-content">
+
+                    <div class="modal-body delete-modal-body">
+
+                        <div class="delete-modal-icon">
+                            !
+                        </div>
+
+                        <h5 id="deleteMaintenanceModalTitle">
+                            Ištrinti priežiūros įrašą?
+                        </h5>
+
+                        <p>
+                            Ar tikrai norite ištrinti šį priežiūros įrašą?
+                        </p>
+
+                        <div class="delete-modal-actions">
+
+                            <button type="button"
+                                    class="maintenance-cancel-button"
+                                    data-bs-dismiss="modal">
+                                Atšaukti
+                            </button>
+
+                            <button type="button"
+                                    class="maintenance-delete-button"
+                                    id="confirmDeleteMaintenanceButton">
+                                Ištrinti
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- PAGE SCRIPTS -->
+@section Scripts {
+
+    <script src="~/js/maintenance.js"
+            asp-append-version="true"></script>
+
+}
