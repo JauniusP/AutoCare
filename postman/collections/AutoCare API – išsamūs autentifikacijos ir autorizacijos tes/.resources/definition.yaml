@@ -1,6 +1,9 @@
 $kind: collection
 name: AutoCare API – išsamūs autentifikacijos ir autorizacijos testai
-description: Nuosekliai per Collection Runner tikrina AutoCare JWT autentifikaciją, Identity vaidmenis, automobilių ir jų istorijos nuosavybę, paslaugas, validaciją, Refresh Token rotaciją ir Logout. Prieš paleidžiant užpildyk AutoCare Local aplinkos adminPassword ir mechanicPassword. Kolekcija kuria atskirą Postman testinį naudotoją ir testinius įrašus; pabaigoje ištrina savo testinio naudotojo automobilį (kaskadiškai pašalinami jo testiniai įrašai ir paslaugos). Admin ir Mechanic paskyros bei pradiniai DB duomenys nešalinami.
+description: |-
+  Nuosekliai per Collection Runner tikrina AutoCare JWT autentifikaciją, Identity vaidmenis, automobilių ir jų istorijos nuosavybę, paslaugas, validaciją, Refresh Token rotaciją ir Logout. Prieš paleidžiant užpildyk AutoCare Local aplinkos adminPassword ir mechanicPassword. Kolekcija kuria atskirą Postman testinį naudotoją ir testinius įrašus; pabaigoje ištrina savo testinio naudotojo automobilį (kaskadiškai pašalinami jo testiniai įrašai ir paslaugos). Admin ir Mechanic paskyros bei pradiniai DB duomenys nešalinami.
+
+  Atnaujinta Logout logika: POST /api/auth/logout siunčia Bearer Access Token ({{logoutAAccess}}) Authorization antraštėje ir neturi request body. Serveris turi turėti [Authorize] Logout endpointą, kuris atšaukia visas naudotojo Refresh Token sesijas ir pakeičia SecurityStamp.
 variables:
   baseUrl: https://localhost:7030
   adminEmail: ""

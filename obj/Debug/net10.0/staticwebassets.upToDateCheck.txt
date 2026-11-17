@@ -1,5 +1,14 @@
+wwwroot\css\layout.css
+wwwroot\css\pages\car-details.css
+wwwroot\css\pages\cars.css
+wwwroot\css\pages\dashboard.css
+wwwroot\css\pages\login.css
+wwwroot\css\pages\maintenance.css
+wwwroot\css\pages\register.css
+wwwroot\css\pages\services.css
 wwwroot\css\site.css
 wwwroot\favicon.ico
+wwwroot\js\login.js
 wwwroot\js\site.js
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
@@ -61,65 +70,76 @@ wwwroot\lib\jquery\dist\jquery.slim.js
 wwwroot\lib\jquery\dist\jquery.slim.min.js
 wwwroot\lib\jquery\dist\jquery.slim.min.map
 wwwroot\lib\jquery\LICENSE.txt
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\LICENSE.txt
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.slim.min.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.slim.min.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.slim.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.min.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.min.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation\LICENSE.md
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation\dist\jquery.validate.min.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation\dist\jquery.validate.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation\dist\additional-methods.min.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation\dist\additional-methods.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.min.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\js\site.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\favicon.ico
+wwwroot\js\register.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\layout.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\car-details.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\cars.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\dashboard.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\maintenance.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\services.css
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\site.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\favicon.ico
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\js\site.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.min.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation\dist\additional-methods.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation\dist\additional-methods.min.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation\dist\jquery.validate.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation\dist\jquery.validate.min.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery-validation\LICENSE.md
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.min.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.min.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.slim.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.slim.min.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.slim.min.map
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\LICENSE.txt
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\login.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\register.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\js\login.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\js\register.js

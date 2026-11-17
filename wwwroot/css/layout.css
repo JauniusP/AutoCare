@@ -1,0 +1,282 @@
+﻿/* ==========================================
+   HEADER
+========================================== */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--primary);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.autocare-navbar {
+    min-height: 78px;
+    padding: 12px 0;
+}
+
+.autocare-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white !important;
+    font-family: var(--font-heading);
+    font-size: 25px;
+    font-weight: 800;
+    transition: transform 0.25s ease;
+}
+
+    .autocare-brand:hover {
+        transform: translateY(-2px);
+    }
+
+.brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    color: var(--accent);
+}
+
+    .brand-icon svg {
+        width: 100%;
+        height: 100%;
+    }
+
+.brand-name span,
+.footer-brand span {
+    color: var(--accent);
+}
+
+/* ==========================================
+   NAVIGATION
+========================================== */
+
+.autocare-navbar .nav-link {
+    position: relative;
+    padding: 12px 15px !important;
+    color: #D0D5DD !important;
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.25s ease;
+}
+
+    .autocare-navbar .nav-link:hover {
+        color: var(--accent) !important;
+    }
+
+    .autocare-navbar .nav-link::after {
+        position: absolute;
+        right: 15px;
+        bottom: 5px;
+        left: 15px;
+        height: 2px;
+        background: var(--accent);
+        content: "";
+        transform: scaleX(0);
+        transition: transform 0.25s ease;
+    }
+
+    .autocare-navbar .nav-link:hover::after {
+        transform: scaleX(1);
+    }
+
+.nav-auth {
+    margin-left: 15px;
+}
+
+.login-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 19px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #182230;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+    .login-link:hover {
+        background: #FBBF24;
+        color: #182230;
+        transform: translateY(-2px);
+    }
+
+/* Hamburger */
+
+.autocare-toggler {
+    padding: 7px 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    color: white;
+}
+
+    .autocare-toggler:focus {
+        box-shadow: 0 0 0 3px rgba(245,158,11,0.25);
+    }
+
+/* ==========================================
+   MAIN CONTENT
+========================================== */
+
+.page-wrapper {
+    flex: 1;
+    width: 100%;
+}
+
+.site-main {
+    width: 100%;
+    min-height: 500px;
+    padding: 40px 0;
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.site-footer {
+    margin-top: auto;
+    padding: 50px 0 20px;
+    background: var(--primary);
+    color: #D0D5DD;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr;
+    gap: 60px;
+    padding-bottom: 35px;
+}
+
+.footer-brand {
+    display: inline-block;
+    margin-bottom: 15px;
+    color: white;
+    font-family: var(--font-heading);
+    font-size: 25px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+    .footer-brand:hover {
+        color: white;
+    }
+
+.footer-brand-section p,
+.footer-info p {
+    max-width: 360px;
+    color: #98A2B3;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.footer-navigation,
+.footer-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+    .footer-navigation h5,
+    .footer-info h5 {
+        margin-bottom: 8px;
+        color: white;
+        font-family: var(--font-heading);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .footer-navigation a,
+    .footer-info a {
+        color: #98A2B3;
+        font-size: 14px;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+        .footer-navigation a:hover,
+        .footer-info a:hover {
+            color: var(--accent);
+        }
+
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    color: #98A2B3;
+    font-size: 13px;
+}
+
+.footer-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22C55E;
+}
+
+/* ==========================================
+   RESPONSIVE LAYOUT
+========================================== */
+
+@media (max-width: 767.98px) {
+
+    .autocare-navbar {
+        min-height: 68px;
+    }
+
+    .navbar-collapse {
+        padding: 15px 0 10px;
+    }
+
+    .autocare-navbar .navbar-nav {
+        align-items: stretch !important;
+    }
+
+    .autocare-navbar .nav-link {
+        padding: 12px 5px !important;
+        border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+        .autocare-navbar .nav-link::after {
+            display: none;
+        }
+
+    .nav-auth {
+        margin: 15px 0 0;
+    }
+
+    .login-link {
+        width: 100%;
+    }
+
+    .site-main {
+        padding: 25px 0;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding-bottom: 25px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

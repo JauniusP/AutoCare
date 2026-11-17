@@ -1,0 +1,247 @@
+﻿@{
+    ViewData["Title"] = "Registracija";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/pages/register.css"
+          asp-append-version="true" />
+}
+
+<div class="register-page">
+
+    <div class="register-container">
+
+        <!-- Left information section -->
+        <div class="register-intro">
+
+            <div class="register-intro-content">
+
+                <span class="register-label">
+                    PRISIJUNK PRIE AUTOCARE
+                </span>
+
+                <h1>
+                    Pradėk rūpintis savo automobiliu
+                    <span>išmaniau.</span>
+                </h1>
+
+                <p>
+                    Susikurk paskyrą ir turėk visą automobilio
+                    techninės priežiūros informaciją vienoje vietoje.
+                </p>
+
+                <div class="register-features">
+
+                    <div class="register-feature">
+                        <span class="register-feature-icon">✓</span>
+                        Registruok savo automobilius
+                    </div>
+
+                    <div class="register-feature">
+                        <span class="register-feature-icon">✓</span>
+                        Sek remonto ir priežiūros istoriją
+                    </div>
+
+                    <div class="register-feature">
+                        <span class="register-feature-icon">✓</span>
+                        Stebėk patirtas išlaidas
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="register-decoration"></div>
+
+        </div>
+
+        <!-- Registration form -->
+        <div class="register-form-section">
+
+            <div class="register-card">
+
+                <div class="register-card-header">
+
+                    <div class="register-mobile-logo">
+                        Auto<span>Care</span>
+                    </div>
+
+                    <h2>Sukurk paskyrą</h2>
+
+                    <p>
+                        Užpildykite duomenis ir pradėkite naudotis AutoCare
+                    </p>
+
+                </div>
+
+                <form id="registerForm">
+
+                    <!-- Email -->
+                    <div class="register-form-group">
+
+                        <label for="registerEmail">
+                            El. pašto adresas
+                        </label>
+
+                        <div class="register-input-wrapper">
+
+                            <svg viewBox="0 0 24 24"
+                                 width="20"
+                                 height="20"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8">
+
+                                <rect x="3" y="5" width="18" height="14" rx="2" />
+                                <path d="M3 7L12 13L21 7" />
+
+                            </svg>
+
+                            <input type="email"
+                                   id="registerEmail"
+                                   name="email"
+                                   placeholder="vardas@email.com"
+                                   autocomplete="email"
+                                   required />
+
+                        </div>
+
+                    </div>
+
+                    <!-- Password -->
+                    <div class="register-form-group">
+
+                        <label for="registerPassword">
+                            Slaptažodis
+                        </label>
+
+                        <div class="register-input-wrapper">
+
+                            <svg viewBox="0 0 24 24"
+                                 width="20"
+                                 height="20"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8">
+
+                                <rect x="4" y="10" width="16" height="11" rx="2" />
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+
+                            </svg>
+
+                            <input type="password"
+                                   id="registerPassword"
+                                   name="password"
+                                   placeholder="Sukurkite slaptažodį"
+                                   autocomplete="new-password"
+                                   required />
+
+                            <button type="button"
+                                    class="register-password-toggle"
+                                    data-password-target="registerPassword"
+                                    aria-label="Rodyti slaptažodį">
+
+                                <svg viewBox="0 0 24 24"
+                                     width="20"
+                                     height="20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8">
+
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Confirm password -->
+                    <div class="register-form-group">
+
+                        <label for="confirmPassword">
+                            Pakartokite slaptažodį
+                        </label>
+
+                        <div class="register-input-wrapper">
+
+                            <svg viewBox="0 0 24 24"
+                                 width="20"
+                                 height="20"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8">
+
+                                <rect x="4" y="10" width="16" height="11" rx="2" />
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+
+                            </svg>
+
+                            <input type="password"
+                                   id="confirmPassword"
+                                   name="confirmPassword"
+                                   placeholder="Pakartokite slaptažodį"
+                                   autocomplete="new-password"
+                                   required />
+
+                            <button type="button"
+                                    class="register-password-toggle"
+                                    data-password-target="confirmPassword"
+                                    aria-label="Rodyti slaptažodį">
+
+                                <svg viewBox="0 0 24 24"
+                                     width="20"
+                                     height="20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8">
+
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Messages -->
+                    <div id="registerMessage"
+                         class="register-message"
+                         role="alert"
+                         aria-live="polite"></div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="register-submit">
+                        Sukurti paskyrą
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="register-login">
+                    Jau turite paskyrą?
+
+                    <a asp-controller="AuthPage"
+                       asp-action="Login">
+                        Prisijungti
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/register.js" asp-append-version="true"></script>
+}

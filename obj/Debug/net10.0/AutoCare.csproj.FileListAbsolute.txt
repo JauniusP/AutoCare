@@ -22,7 +22,6 @@ C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\Auto
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\scopedcss\bundle\AutoCare.styles.css
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\scopedcss\projectbundle\AutoCare.bundle.scp.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\q79vyi68f7-{0}-b9sayid5wm-b9sayid5wm.gz
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\szalbu57cx-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\laewqtoymd-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\tm9w6plofu-{0}-bqjiyaj88i-bqjiyaj88i.gz
@@ -216,3 +215,14 @@ C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\Auto
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\pcbqi1so8m-{0}-9ahrveh9sw-9ahrveh9sw.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\edzll6sxr9-{0}-dyjx89twm7-dyjx89twm7.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\mz7r0wblcq-{0}-dyjx89twm7-dyjx89twm7.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\92gtugmksc-{0}-dyjx89twm7-dyjx89twm7.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\sdkr5jbp8n-{0}-dyjx89twm7-dyjx89twm7.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\4b89n50hjc-{0}-dyjx89twm7-dyjx89twm7.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\q79vyi68f7-{0}-hjl4jetswe-hjl4jetswe.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\iedw56o5rg-{0}-3adjyxzvd2-3adjyxzvd2.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\w83pxa80ny-{0}-kz5pi6tgbj-kz5pi6tgbj.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\4sw3qpuvyu-{0}-n8li911p5s-n8li911p5s.gz
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\obj\Debug\net10.0\compressed\6amovaf5ok-{0}-x0b6gxhqqz-x0b6gxhqqz.gz

@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/logout"
+method: POST
+headers:
+  Authorization: Bearer {{logoutAAccess}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Logout pagal Access Token sėkmingas – HTTP 204", function () {
+          pm.response.to.have.status(204);
+      });
+      pm.test("Logout užklausa siunčia Bearer Access Token", function () {
+          pm.expect(pm.request.headers.get("Authorization")).to.include("Bearer ");
+      });
+      pm.test("Logout užklausa neturi request body", function () {
+          // Postman Sandbox kai kuriose versijose be body grąžina tuščią
+          // PostmanRequestBody objektą, todėl tikriname, ar jame yra turinio.
+          const body = pm.request.body;
+          const hasBodyContent = body && (
+              (body.mode === "raw" && typeof body.raw === "string" && body.raw.trim().length > 0) ||
+              (body.mode === "urlencoded" && body.urlencoded && body.urlencoded.length > 0) ||
+              (body.mode === "formdata" && body.formdata && body.formdata.length > 0) ||
+              (body.mode === "file" && body.file) ||
+              (body.mode === "graphql" && body.graphql && body.graphql.query && body.graphql.query.trim().length > 0)
+          );
+          pm.expect(Boolean(hasBodyContent)).to.eql(false);
+      });
+    language: text/javascript
+order: 3000

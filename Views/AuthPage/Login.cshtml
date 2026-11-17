@@ -1,0 +1,196 @@
+﻿@{
+    ViewData["Title"] = "Prisijungimas";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/pages/login.css"
+          asp-append-version="true" />
+}
+
+<div class="login-page">
+
+    <div class="login-container">
+
+        <!-- Left side -->
+        <div class="login-intro">
+
+            <div class="login-intro-content">
+
+                <span class="login-label">
+                    AUTOCARE SISTEMA
+                </span>
+
+                <h1>
+                    Rūpinkis savo automobiliu
+                    <span>išmaniau.</span>
+                </h1>
+
+                <p>
+                    Visa automobilio priežiūros ir remonto istorija
+                    vienoje vietoje. Prisijunk ir patogiai valdyk
+                    savo transporto priemones.
+                </p>
+
+                <div class="login-features">
+
+                    <div class="login-feature">
+                        <span class="feature-icon">✓</span>
+                        Automobilių istorijos valdymas
+                    </div>
+
+                    <div class="login-feature">
+                        <span class="feature-icon">✓</span>
+                        Priežiūros išlaidų stebėjimas
+                    </div>
+
+                    <div class="login-feature">
+                        <span class="feature-icon">✓</span>
+                        Visa informacija vienoje vietoje
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="login-decoration"></div>
+
+        </div>
+
+        <!-- Right side -->
+        <div class="login-form-section">
+
+            <div class="login-card">
+
+                <div class="login-card-header">
+
+                    <div class="login-mobile-logo">
+                        Auto<span>Care</span>
+                    </div>
+
+                    <h2>Sveiki sugrįžę!</h2>
+
+                    <p>
+                        Prisijunkite prie savo paskyros
+                    </p>
+
+                </div>
+
+                <form id="loginForm">
+
+                    <div class="form-group">
+
+                        <label for="email">
+                            El. pašto adresas
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <svg viewBox="0 0 24 24"
+                                 width="20"
+                                 height="20"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8">
+
+                                <rect x="3" y="5" width="18" height="14" rx="2" />
+                                <path d="M3 7L12 13L21 7" />
+
+                            </svg>
+
+                            <input type="email"
+                                   id="email"
+                                   name="email"
+                                   placeholder="vardas@email.com"
+                                   autocomplete="email"
+                                   required />
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <div class="password-label">
+
+                            <label for="password">
+                                Slaptažodis
+                            </label>
+
+                        </div>
+
+                        <div class="input-wrapper">
+
+                            <svg viewBox="0 0 24 24"
+                                 width="20"
+                                 height="20"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8">
+
+                                <rect x="4" y="10" width="16" height="11" rx="2" />
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+
+                            </svg>
+
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   placeholder="Įveskite slaptažodį"
+                                   autocomplete="current-password"
+                                   required />
+
+                            <button type="button"
+                                    class="password-toggle"
+                                    id="togglePassword"
+                                    aria-label="Rodyti slaptažodį">
+
+                                <svg viewBox="0 0 24 24"
+                                     width="20"
+                                     height="20"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8">
+
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div id="loginMessage"
+                         class="login-message"
+                         role="alert"
+                         aria-live="polite"></div>
+
+                    <button type="submit" class="login-submit">
+                        Prisijungti
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="login-register">
+                    Neturite paskyros?
+                    <a asp-controller="AuthPage"
+                       asp-action="Register">
+                        Registruotis
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/login.js" asp-append-version="true"></script>
+}

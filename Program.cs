@@ -176,6 +176,48 @@ builder.Services
                 {
                     context.Fail("JWT tokenas atšauktas.");
                 }
+            },
+
+             // 401 – naudotojas neprisijungęs arba tokenas netinkamas.
+    OnChallenge = async context =>
+    {
+        context.HandleResponse();
+
+        if (context.Response.HasStarted)
+            return;
+
+        context.Response.StatusCode =
+            StatusCodes.Status401Unauthorized;
+
+        context.Response.ContentType = "application/json";
+
+        context.Response.Headers["WWW-Authenticate"] = "Bearer";
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            status = 401,
+            error = "unauthorized",
+            message = "Norint pasiekti šį resursą reikia prisijungti arba pateikti galiojantį JWT tokeną."
+        });
+    },
+
+            // 403 – prisijungęs naudotojas neturi reikiamų teisių.
+            OnForbidden = async context =>
+            {
+                if (context.Response.HasStarted)
+                    return;
+
+                context.Response.StatusCode =
+                    StatusCodes.Status403Forbidden;
+
+                context.Response.ContentType = "application/json";
+
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    status = 403,
+                    error = "forbidden",
+                    message = "Neturite pakankamai teisių atlikti šio veiksmo."
+                });
             }
         };
     });

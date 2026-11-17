@@ -214,24 +214,20 @@ public class AuthController : ControllerBase
 
     // POST: api/auth/logout
     [HttpPost("logout")]
-    [AllowAnonymous]
-    public async Task<IActionResult> Logout(
-        [FromBody] RefreshTokenRequestDto request)
+    [Authorize]
+    public async Task<IActionResult> Logout()
     {
-        var tokenHash = TokenService.HashRefreshToken(
-            request.RefreshToken);
+        var userId =
+            User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
 
-        var storedToken = await _context.RefreshTokens
-            .SingleOrDefaultAsync(t => t.TokenHash == tokenHash);
-
-        // Neatskleidžiame, ar tokenas egzistuoja.
-        if (storedToken == null || storedToken.RevokedAt != null)
+        if (string.IsNullOrWhiteSpace(userId))
         {
-            return NoContent();
+            return Unauthorized();
         }
 
-        // Atšaukiame visas šio naudotojo sesijas.
-        await RevokeAllUserTokensAsync(storedToken.UserId);
+        // Revoke all Refresh Tokens and update SecurityStamp.
+        await RevokeAllUserTokensAsync(userId);
 
         return NoContent();
     }
