@@ -8,7 +8,9 @@ wwwroot\css\pages\register.css
 wwwroot\css\pages\services.css
 wwwroot\css\site.css
 wwwroot\favicon.ico
+wwwroot\js\dashboard.js
 wwwroot\js\login.js
+wwwroot\js\register.js
 wwwroot\js\site.js
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
@@ -70,15 +72,19 @@ wwwroot\lib\jquery\dist\jquery.slim.js
 wwwroot\lib\jquery\dist\jquery.slim.min.js
 wwwroot\lib\jquery\dist\jquery.slim.min.map
 wwwroot\lib\jquery\LICENSE.txt
-wwwroot\js\register.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\layout.css
+wwwroot\js\auth-ui.js
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\car-details.css
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\cars.css
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\dashboard.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\login.css
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\maintenance.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\register.css
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\services.css
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\site.css
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\favicon.ico
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\js\dashboard.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\js\login.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\js\register.js
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\js\site.js
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
@@ -139,7 +145,5 @@ C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\Auto
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.slim.min.js
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\dist\jquery.slim.min.map
 C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\lib\jquery\LICENSE.txt
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\login.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\pages\register.css
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\js\login.js
-C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\js\register.js
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\css\layout.css
+C:\Users\jauni\OneDrive - Kaunas University of Technology\3 Kursas\Saitynas\AutoCare\wwwroot\js\auth-ui.js

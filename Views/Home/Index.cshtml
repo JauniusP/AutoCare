@@ -1,8 +1,206 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Valdymo skydelis";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/pages/dashboard.css"
+          asp-append-version="true" />
+}
+
+<div class="dashboard-page">
+
+    <div class="container">
+
+        <!-- Welcome section -->
+        <section class="dashboard-welcome">
+
+            <div>
+                <span class="dashboard-eyebrow">
+                    AUTOCARE VALDYMO SKYDELIS
+                </span>
+
+                <h1>Sveiki sugrįžę!</h1>
+
+                <p>
+                    Čia galite stebėti savo automobilius,
+                    jų priežiūros istoriją ir patirtas išlaidas.
+                </p>
+            </div>
+
+            <div class="dashboard-welcome-icon">
+                <svg viewBox="0 0 64 64"
+                     fill="none"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <path d="M8 36L13 20C14 17 16 15 20 15H44C48 15 50 17 51 20L56 36"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-linecap="round" />
+
+                    <path d="M6 36H58V51H6V36Z"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-linejoin="round" />
+
+                    <circle cx="17" cy="51" r="5"
+                            fill="#F59E0B" />
+
+                    <circle cx="47" cy="51" r="5"
+                            fill="#F59E0B" />
+
+                    <path d="M17 29H47"
+                          stroke="currentColor"
+                          stroke-width="3"
+                          stroke-linecap="round" />
+
+                </svg>
+            </div>
+
+        </section>
+
+        <!-- Statistics -->
+        <section class="dashboard-statistics">
+
+            <div class="dashboard-stat-card">
+
+                <div class="stat-icon stat-icon-blue">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 13L5.5 6.5C6 5.2 7 4.5 8.5 4.5H15.5C17 4.5 18 5.2 18.5 6.5L21 13" />
+                        <path d="M2 13H22V19H2V13Z" />
+                        <circle cx="6" cy="19" r="1.5" />
+                        <circle cx="18" cy="19" r="1.5" />
+                    </svg>
+                </div>
+
+                <div class="stat-info">
+                    <span>Mano automobiliai</span>
+                    <strong id="totalCars">—</strong>
+                </div>
+
+            </div>
+
+            <div class="dashboard-stat-card">
+
+                <div class="stat-icon stat-icon-orange">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 3L14.5 8.5L20 11L14.5 13.5L12 19L9.5 13.5L4 11L9.5 8.5L12 3Z" />
+                        <path d="M19 16V21M16.5 18.5H21.5" />
+                    </svg>
+                </div>
+
+                <div class="stat-info">
+                    <span>Priežiūros įrašai</span>
+                    <strong id="totalRecords">—</strong>
+                </div>
+
+            </div>
+
+            <div class="dashboard-stat-card">
+
+                <div class="stat-icon stat-icon-green">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 2V22" />
+                        <path d="M17 6H9.5C7.6 6 6 7.6 6 9.5S7.6 13 9.5 13H14.5C16.4 13 18 14.6 18 16.5S16.4 20 14.5 20H6" />
+                    </svg>
+                </div>
+
+                <div class="stat-info">
+                    <span>Priežiūros išlaidos</span>
+                    <strong id="totalExpenses">— €</strong>
+                </div>
+
+            </div>
+
+            <div class="dashboard-stat-card">
+
+                <div class="stat-icon stat-icon-purple">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="4" width="18" height="17" rx="2" />
+                        <path d="M16 2V6M8 2V6M3 10H21" />
+                        <path d="M8 14H11M8 17H15" />
+                    </svg>
+                </div>
+
+                <div class="stat-info">
+                    <span>Užregistruotos paslaugos</span>
+                    <strong id="totalServices">—</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Cars section -->
+        <section class="dashboard-section">
+
+            <div class="dashboard-section-header">
+
+                <div>
+                    <h2>Mano automobiliai</h2>
+                    <p>Visos tavo užregistruotos transporto priemonės</p>
+                </div>
+
+                <a href="/cars" class="dashboard-text-link">
+                    Visi automobiliai →
+                </a>
+
+            </div>
+
+            <div class="dashboard-panel">
+
+                <div id="dashboardCars" class="dashboard-cars-grid">
+
+                    <div class="dashboard-loading">
+                        <span class="loading-spinner"></span>
+                        Kraunami automobiliai...
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Maintenance section -->
+        <section class="dashboard-section">
+
+            <div class="dashboard-section-header">
+
+                <div>
+                    <h2>Naujausia priežiūros istorija</h2>
+                    <p>Paskutiniai atlikti remonto ir priežiūros darbai</p>
+                </div>
+
+                <a href="/maintenance" class="dashboard-text-link">
+                    Visa istorija →
+                </a>
+
+            </div>
+
+            <div class="dashboard-panel">
+
+                <div id="dashboardMaintenance">
+
+                    <div class="dashboard-loading">
+                        <span class="loading-spinner"></span>
+                        Kraunama priežiūros istorija...
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
 </div>
+
+@section Scripts {
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

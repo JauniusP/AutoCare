@@ -240,6 +240,7 @@
         min-height: 68px;
     }
 
+
     .navbar-collapse {
         padding: 15px 0 10px;
     }
@@ -261,7 +262,8 @@
         margin: 15px 0 0;
     }
 
-    .login-link {
+    .login-link,
+    .logout-link {
         width: 100%;
     }
 
@@ -280,3 +282,33 @@
         align-items: flex-start;
     }
 }
+
+/* Logout button */
+
+.logout-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 19px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #182230;
+    font-family: var(--font-main);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+    .logout-link:hover {
+        background: #FBBF24;
+        transform: translateY(-2px);
+    }
+
+    .logout-link:disabled {
+        opacity: 0.7;
+        cursor: wait;
+        transform: none;
+    }
