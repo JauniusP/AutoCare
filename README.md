@@ -1,74 +1,301 @@
 # AutoCare
 
-Automobilių techninės priežiūros ir remonto istorijos valdymo sistema. Projektas sukurtas naudojant ASP.NET Core Web API, Entity Framework Core ir PostgreSQL. Naudotojų autentifikacijai naudojamas ASP.NET Core Identity, o API užklausų autorizacijai – JWT Bearer žetonai.
+**AutoCare** – automobilių techninės priežiūros ir remonto istorijos valdymo sistema. Ji skirta registruoti transporto priemones, sekti jų techninės priežiūros istoriją, valdyti atliktas paslaugas ir stebėti patirtas išlaidas.
+
+Projektas sukurtas naudojant ASP.NET Core MVC, ASP.NET Core Web API, Entity Framework Core ir PostgreSQL. Vartotojų autentifikacijai naudojamas ASP.NET Core Identity ir JWT Bearer žetonai. Vartotojo sąsaja kuriama naudojant Razor Views, JavaScript, CSS ir Bootstrap.
+
+## Turinys
+
+- [Technologijos](#technologijos)
+- [Pagrindinės funkcijos](#pagrindinės-funkcijos)
+- [Naudotojų vaidmenys](#naudotojų-vaidmenys)
+- [Projekto struktūra](#projekto-struktūra)
+- [Vartotojo sąsaja](#vartotojo-sąsaja)
+- [Duomenų bazės modelis](#duomenų-bazės-modelis)
+- [Autentifikacija ir autorizacija](#autentifikacija-ir-autorizacija)
+- [REST API](#rest-api)
+- [Konfigūracija ir paleidimas](#konfigūracija-ir-paleidimas)
+- [Testavimas](#testavimas)
+- [HTTP būsenų kodai](#http-būsenų-kodai)
+- [Saugumo aspektai](#saugumo-aspektai)
+- [Tolimesni darbai](#tolimesni-darbai)
 
 ## Technologijos
 
-- .NET 10 / ASP.NET Core
+### Backend
+- .NET 10
+- ASP.NET Core MVC
 - ASP.NET Core Web API
+- C#
 - Entity Framework Core
-- PostgreSQL (`Npgsql`)
+- PostgreSQL
+- Npgsql
 - ASP.NET Core Identity
-- JWT Bearer autentifikacija (HMAC SHA-256 / HS256)
+- JWT Bearer autentifikacija (HS256)
 - Swagger / OpenAPI
 
-## Funkcionalumas
+### Frontend
+- Razor Views
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap 5
+- Google Fonts
+- SVG vektorinė grafika
+- Fetch API
 
-- Automobilių CRUD, filtravimas ir puslapiavimas.
-- Automobilių techninės priežiūros ir remonto istorija.
-- Atliktų paslaugų valdymas.
-- Naudotojų registracija, prisijungimas ir atsijungimas.
+## Pagrindinės funkcijos
+
+### Naudotojų autentifikacija
+- Naudotojų registracija.
+- Prisijungimas ir atsijungimas.
 - JWT Access Token ir Refresh Token išdavimas.
-- Refresh Token rotacija ir atšaukimas.
-- Autorizacija pagal naudotojo vaidmenį ir automobilio savininką.
+- Automatinis Access Token atnaujinimas naudojant Refresh Token.
+- Refresh Token rotacija.
+- Autorizacija pagal naudotojo vaidmenį.
+
+### Automobilių valdymas
+- Automobilių sąrašo peržiūra.
+- Naujo automobilio registravimas.
+- Automobilio informacijos redagavimas.
+- Automobilio ištrynimas.
+- Paieška pagal gamintoją, modelį ir valstybinį numerį.
+- Automobilio detalaus informacijos puslapio peržiūra.
+
+### Techninės priežiūros istorija
+- Priežiūros ir remonto įrašų peržiūra.
+- Naujų įrašų kūrimas.
+- Įrašų redagavimas ir ištrynimas.
+- Įrašų filtravimas pagal automobilį.
+- Atliktų darbų, datos ir automobilio ridos saugojimas.
+
+### Paslaugų valdymas
+- Atliktų paslaugų sąrašas.
+- Paslaugų kūrimas, redagavimas ir ištrynimas.
+- Paslaugų susiejimas su techninės priežiūros įrašais.
+- Paslaugų kainų saugojimas ir atvaizdavimas.
+- Paieška ir filtravimas pagal priežiūros įrašą.
+
+### Dashboard
+- Automobilių skaičiaus atvaizdavimas.
+- Techninės priežiūros įrašų skaičiaus atvaizdavimas.
+- Paslaugų skaičiaus atvaizdavimas.
+- Bendrų priežiūros išlaidų apskaičiavimas.
+- Naudotojo automobilių sąrašo rodymas.
+- Naujausių priežiūros įrašų atvaizdavimas.
 
 ## Naudotojų vaidmenys
 
 | Vaidmuo | Teisės |
 |---|---|
 | `Admin` | Gali peržiūrėti ir valdyti visų naudotojų automobilius, techninės priežiūros įrašus ir paslaugas. |
-| `Mechanic` | Gali peržiūrėti visus automobilius ir tvarkyti jų techninės priežiūros įrašus bei paslaugas. Negali kurti, redaguoti ar trinti automobilių per automobilių API. |
-| `User` | Gali kurti, peržiūrėti, redaguoti ir trinti tik savo automobilius bei jų techninės priežiūros įrašus ir paslaugas. |
+| `Mechanic` | Gali peržiūrėti visus automobilius ir valdyti techninės priežiūros įrašus bei paslaugas. Negali kurti, redaguoti ar trinti automobilių per automobilių API. |
+| `User` | Gali kurti, peržiūrėti, redaguoti ir trinti savo automobilius bei valdyti tik su savo automobiliais susijusius priežiūros įrašus ir paslaugas. |
 
-Automobilio savininkas nustatomas serverio pusėje pagal prisijungusio naudotojo ID (`UserId` iš JWT). Klientas negali pats pasirinkti savininko perduodamas `UserId` užklausoje.
+Naujai užregistruotiems naudotojams automatiškai priskiriamas `User` vaidmuo.
 
-## Autentifikacija ir žetonai
+Automobilio savininkas nustatomas serverio pusėje pagal prisijungusio naudotojo ID (`UserId` iš JWT). Klientas negali pats pasirinkti automobilio savininko perduodamas `UserId` užklausoje.
+
+## Projekto struktūra
+
+Pagrindinė projekto aplankų struktūra:
+
+```text
+AutoCare/
+│
+├── Controllers/
+│   ├── AuthController.cs
+│   ├── CarsController.cs
+│   ├── MaintenanceRecordsController.cs
+│   ├── ServicesController.cs
+│   ├── HomeController.cs
+│   ├── AuthPageController.cs
+│   ├── CarsPageController.cs
+│   ├── MaintenancePageController.cs
+│   └── ServicesPageController.cs
+│
+├── Data/
+│   ├── AutoCareDbContext.cs
+│   └── DbInitializer.cs
+│
+├── DTOs/
+│   ├── LoginRequestDto.cs
+│   ├── RegisterRequestDto.cs
+│   ├── RefreshTokenRequestDto.cs
+│   ├── AuthTokenResponseDto.cs
+│   ├── CarWriteDto.cs
+│   ├── CarResponseDto.cs
+│   ├── MaintenanceRecordCreateDto.cs
+│   ├── MaintenanceRecordUpdateDto.cs
+│   ├── MaintenanceRecordResponseDto.cs
+│   ├── ServiceWriteDto.cs
+│   └── ServiceResponseDto.cs
+│
+├── Models/
+│   ├── ApplicationUser.cs
+│   ├── Car.cs
+│   ├── MaintenanceRecord.cs
+│   ├── Service.cs
+│   └── RefreshToken.cs
+│
+├── Services/
+│   └── TokenService.cs
+│
+├── Views/
+│   ├── Home/
+│   │   └── Index.cshtml
+│   ├── AuthPage/
+│   │   ├── Login.cshtml
+│   │   └── Register.cshtml
+│   ├── CarsPage/
+│   │   ├── Index.cshtml
+│   │   └── Details.cshtml
+│   ├── MaintenancePage/
+│   │   └── Index.cshtml
+│   ├── ServicesPage/
+│   │   └── Index.cshtml
+│   └── Shared/
+│       └── _Layout.cshtml
+│
+├── wwwroot/
+│   ├── css/
+│   │   ├── site.css
+│   │   ├── layout.css
+│   │   └── pages/
+│   │       ├── login.css
+│   │       ├── register.css
+│   │       ├── dashboard.css
+│   │       ├── cars.css
+│   │       ├── car-details.css
+│   │       ├── maintenance.css
+│   │       └── services.css
+│   │
+│   ├── js/
+│   │   ├── site.js
+│   │   ├── auth-ui.js
+│   │   ├── login.js
+│   │   ├── register.js
+│   │   ├── dashboard.js
+│   │   ├── cars.js
+│   │   ├── car-details.js
+│   │   ├── maintenance.js
+│   │   └── services.js
+│   │
+│   └── lib/
+│
+├── Migrations/
+│
+├── appsettings.json
+├── Program.cs
+└── README.md
+```
+
+*Pastaba: pateikta pagrindinių projekto failų struktūra. Faktinė struktūra gali turėti papildomų failų ir aplankų.*
+
+## Vartotojo sąsaja
+
+Frontend realizuotas naudojant ASP.NET Core MVC ir Razor Views. JavaScript `Fetch API` siunčia užklausas į REST API, o duomenys į vartotojo sąsają atvaizduojami JSON atsakymais.
+
+### Pagrindiniai puslapiai
+
+| Puslapis | URL | Paskirtis |
+|---|---|---|
+| Pagrindinis puslapis / Dashboard | `/` | Statistika, automobiliai ir naujausia priežiūros istorija |
+| Prisijungimas | `/login` | Naudotojo autentifikacija |
+| Registracija | `/register` | Naujos paskyros sukūrimas |
+| Automobiliai | `/cars` | Automobilių sąrašas ir CRUD |
+| Automobilio informacija | `/cars/{id}` | Automobilio duomenys ir priežiūros istorija |
+| Priežiūros istorija | `/maintenance` | Techninės priežiūros įrašų CRUD |
+| Paslaugos | `/services` | Atliktų paslaugų CRUD |
+
+### Dizainas ir prisitaikymas prie ekranų
+
+- Vieninga tamsiai mėlynos ir oranžinės spalvų paletė.
+- Atskiri CSS failai bendram išdėstymui ir kiekvienam puslapiui.
+- Individualus Google Fonts šriftų naudojimas.
+- SVG vektorinės ikonos.
+- Responsive navigacija su hamburger meniu.
+- Prisitaikantis išdėstymas naudojant CSS Grid ir Flexbox.
+- CSS perėjimai ir animacijos.
+- Modaliniai langai duomenų kūrimui, redagavimui ir ištrynimo patvirtinimui.
+- Formų validacija ir pranešimai apie sėkmingus bei nesėkmingus veiksmus.
+
+### CSS organizavimas
+
+Bendrieji stiliai saugomi `site.css` ir `layout.css`, o kiekvieno puslapio individualūs stiliai – atskirame `wwwroot/css/pages/` faile.
+
+### JavaScript organizavimas
+
+Kiekvieno puslapio funkcionalumas atskirtas į individualius JavaScript failus. Bendras autentifikacijos būsenos ir navigacijos valdymas realizuotas `auth-ui.js`.
+
+## Duomenų bazės modelis
+
+Duomenys saugomi PostgreSQL duomenų bazėje. Duomenų bazės prieigai naudojamas Entity Framework Core.
+
+Pagrindiniai sistemos objektai:
+
+| Objektas | Paskirtis |
+|---|---|
+| `ApplicationUser` | Naudotojo informacija ir ASP.NET Core Identity autentifikacija |
+| `Car` | Automobilio duomenys ir savininko identifikatorius |
+| `MaintenanceRecord` | Automobilio techninės priežiūros ir remonto įrašai |
+| `Service` | Priežiūros įraše užregistruota atlikta paslauga ir jos kaina |
+| `RefreshToken` | Naudotojo Refresh Token maiša ir jos galiojimo bei atšaukimo informacija |
+
+### Pagrindiniai ryšiai
+
+- Vienas naudotojas gali turėti daug automobilių.
+- Vienas automobilis gali turėti daug techninės priežiūros įrašų.
+- Vienas techninės priežiūros įrašas gali turėti daug atliktų paslaugų.
+- Vienas naudotojas gali turėti daug Refresh Token įrašų.
+
+## Autentifikacija ir autorizacija
+
+Naudotojų autentifikacijai naudojamas ASP.NET Core Identity. API užklausų autorizacija realizuota su JWT Bearer autentifikacija.
 
 ### JWT Access Token
 
-Prisijungus arba užsiregistravus išduodamas JWT Access Token. Žetonas pasirašomas HS256 algoritmu. Jo galiojimo trukmė nustatoma `JwtSettings:AccessTokenMinutes` (numatytoji projekto reikšmė – 15 minučių).
+Prisijungus arba užsiregistravus išduodamas JWT Access Token.
 
-Žetone pateikiami naudotojo identifikavimo ir autorizacijos teiginiai (claims):
+- Pasirašymo algoritmas: HS256.
+- Numatytasis galiojimo laikas: 15 minučių.
+- Išdavėjas (`Issuer`): `AutoCare`.
+- Gavėjas (`Audience`): `AutoCareClient`.
 
-- `sub` – naudotojo ID;
-- `email` – el. pašto adresas;
-- `name` – naudotojo vardas / el. paštas;
-- `jti` – unikalaus žetono identifikatorius;
-- `iat` – žetono išdavimo laikas;
-- `role` – naudotojo vaidmuo (-enys);
-- `security_stamp` – naudotojo saugumo žymos reikšmė, naudojama anuliuoti anksčiau išduotus Access Token.
-
-Kiekvienos autentifikuotos užklausos metu JWT parašas, išdavėjas, gavėjas ir galiojimo laikas tikrinami JWT Bearer middleware. Papildomai palyginamas žetono `security_stamp` su dabartine Identity naudotojo saugumo žyma duomenų bazėje. Atsijungus saugumo žyma pakeičiama, todėl anksčiau išduoti to naudotojo Access Token nebepriimami.
+JWT pateikiami naudotojo identifikavimo ir autorizacijos teiginiai (`claims`), įskaitant naudotojo ID, el. paštą ir vaidmenis.
 
 ### Refresh Token
 
-Refresh Token yra kriptografiškai atsitiktinė reikšmė. Klientui grąžinamas pradinis tokenas, tačiau duomenų bazėje saugoma tik jo SHA-256 maiša (`TokenHash`). Numatytoji galiojimo trukmė – 7 dienos (`JwtSettings:RefreshTokenDays`).
+- Refresh Token generuojamas kriptografiškai atsitiktiniu būdu.
+- Duomenų bazėje saugoma tik SHA-256 maiša (`TokenHash`).
+- Numatytasis galiojimo laikas – 7 dienos.
+- Sėkmingo atnaujinimo metu senasis tokenas atšaukiamas ir išduodamas naujas.
+- Pakartotinai panaudojus jau atšauktą tokeną, atšaukiami to naudotojo aktyvūs Refresh Token.
 
-Sėkmingo atnaujinimo metu senasis Refresh Token pažymimas kaip atšauktas, o klientui išduodamas naujas Refresh Token ir naujas Access Token. Pakartotinai panaudojus jau atšauktą Refresh Token, atšaukiami to naudotojo aktyvūs Refresh Token ir pakeičiama jo saugumo žyma.
+### Atsijungimas
 
-Atsijungimo metu atšaukiami visi to naudotojo aktyvūs Refresh Token ir pakeičiama Identity `SecurityStamp` reikšmė. Dėl to nebegalioja ir anksčiau išduoti Access Token.
+Atsijungimo metu:
 
-### Tokeno perdavimas
+1. Pagal Access Token nustatomas naudotojas.
+2. Atšaukiami jo aktyvūs Refresh Token.
+3. Atnaujinama ASP.NET Core Identity `SecurityStamp` reikšmė.
+4. Kliento pusėje išvalomi išsaugoti tokenai.
 
-API klientas Access Token perduoda HTTP antraštėje:
+Norint užtikrinti, kad anksčiau išduotas Access Token būtų nedelsiant atmestas, JWT Bearer validavimo metu turi būti tikrinama jo `security_stamp` reikšmė pagal dabartinę naudotojo saugumo žymą.
+
+### Tokenų saugojimas frontend pusėje
+
+Šiuo metu Access Token ir Refresh Token saugomi naršyklės `sessionStorage`. API užklausose Access Token perduodamas per HTTP antraštę:
 
 ```http
 Authorization: Bearer <access-token>
 ```
 
-Refresh Token perduodamas tik registracijos, prisijungimo, atnaujinimo ir atsijungimo užklausų JSON turinyje. Refresh Token nereikia siųsti kaip URL parametro.
+Refresh Token perduodamas tik `/api/auth/refresh` užklausos JSON turinyje.
 
-## API endpointai
+## REST API
+
+API endpointai grąžina JSON duomenis. API dokumentacija pateikiama per Swagger / OpenAPI.
 
 ### Autentifikacija – `/api/auth`
 
@@ -76,8 +303,8 @@ Refresh Token perduodamas tik registracijos, prisijungimo, atnaujinimo ir atsiju
 |---|---|---|---|
 | `POST` | `/api/auth/register` | Registruoja naudotoją ir išduoda tokenus | Viešas |
 | `POST` | `/api/auth/login` | Patikrina prisijungimo duomenis ir išduoda tokenus | Viešas |
-| `POST` | `/api/auth/refresh` | Atnaujina Access Token ir rotuoja Refresh Token | Viešas, būtinas galiojantis Refresh Token |
-| `POST` | `/api/auth/logout` | Atšaukia visas naudotojo sesijas (Refresh ir Access Token) | Viešas, būtinas dar aktyvus Refresh Token |
+| `POST` | `/api/auth/refresh` | Atnaujina tokenus ir rotuoja Refresh Token | Viešas, būtinas galiojantis Refresh Token |
+| `POST` | `/api/auth/logout` | Atšaukia naudotojo aktyvias sesijas | Reikalingas Access Token |
 | `GET` | `/api/auth/me` | Grąžina prisijungusio naudotojo informaciją ir vaidmenis | Reikalingas Access Token |
 
 ### Automobiliai – `/api/cars`
@@ -88,10 +315,12 @@ Refresh Token perduodamas tik registracijos, prisijungimo, atnaujinimo ir atsiju
 | `GET` | `/api/cars/{id}` | Vieno automobilio duomenys |
 | `GET` | `/api/cars/{id}/history` | Automobilio techninės priežiūros istorija |
 | `POST` | `/api/cars` | Sukuria automobilį |
-| `PUT` | `/api/cars/{id}` | Atnaujina automobilį |
+| `PUT` | `/api/cars/{id}` | Atnaujina automobilio duomenis |
 | `DELETE` | `/api/cars/{id}` | Ištrina automobilį |
 
-### Techninė priežiūra – `/api/cars/{carId}/maintenance-records` ir `/api/maintenance-records`
+### Techninė priežiūra
+
+Endpointai: `/api/cars/{carId}/maintenance-records` ir `/api/maintenance-records`.
 
 | Metodas | Endpointas | Paskirtis |
 |---|---|---|
@@ -112,7 +341,7 @@ Refresh Token perduodamas tik registracijos, prisijungimo, atnaujinimo ir atsiju
 | `PUT` | `/api/services/{id}` | Atnaujina paslaugą |
 | `DELETE` | `/api/services/{id}` | Ištrina paslaugą |
 
-Visiems automobilių, techninės priežiūros ir paslaugų endpointams būtinas galiojantis Access Token. Prieiga prie susijusių įrašų papildomai tikrinama pagal automobilio savininką.
+Visiems automobilių, techninės priežiūros ir paslaugų API endpointams būtinas galiojantis Access Token. Prieiga prie susijusių duomenų papildomai tikrinama pagal naudotojo vaidmenį ir automobilio savininką.
 
 ## Konfigūracija ir paleidimas
 
@@ -121,47 +350,55 @@ Visiems automobilių, techninės priežiūros ir paslaugų endpointams būtinas 
 - .NET 10 SDK
 - PostgreSQL
 - EF Core CLI (`dotnet-ef`)
+- Visual Studio arba kita .NET kūrimo aplinka
 
-### 1. Atkurti paketus
+### 1. Projekto paketų atkūrimas
 
 ```bash
 dotnet restore
 ```
 
-### 2. Sukonfigūruoti duomenų bazę
+### 2. Duomenų bazės konfigūracija
 
-Sukurk PostgreSQL duomenų bazę, pvz., `AutoCareDb`, ir nustatyk ryšio eilutę per User Secrets:
+Sukurk PostgreSQL duomenų bazę, pavyzdžiui, `AutoCareDb`.
+
+Nustatyk ryšio eilutę naudodamas User Secrets:
 
 ```powershell
 dotnet user-secrets init
+
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=AutoCareDb;Username=YOUR_DB_USER;Password=YOUR_DB_PASSWORD"
 ```
 
-Pakeisk `YOUR_DB_USER` ir `YOUR_DB_PASSWORD` savo PostgreSQL duomenimis.
+Pakeisk `YOUR_DB_USER` ir `YOUR_DB_PASSWORD` savo PostgreSQL prisijungimo duomenimis.
 
-### 3. Sukonfigūruoti JWT pasirašymo raktą
+### 3. JWT pasirašymo rakto konfigūracija
 
-Sugeneruok atsitiktinį 64 baitų raktą PowerShell terminale:
+Sugeneruok atsitiktinį 64 baitų pasirašymo raktą PowerShell terminale:
 
 ```powershell
 $bytes = New-Object byte[] 64
 [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
 $jwtSecret = [Convert]::ToBase64String($bytes)
+
 dotnet user-secrets set "JwtSettings:Secret" $jwtSecret
 ```
 
-Nustatyk pradinio administratoriaus prisijungimo duomenis:
+### 4. Administratoriaus paskyros konfigūracija
+
+Pradiniam administratoriui nustatyti naudok User Secrets:
 
 ```powershell
 dotnet user-secrets set "AdminSeed:Email" "admin@example.local"
+
 dotnet user-secrets set "AdminSeed:Password" "CHANGE_TO_A_STRONG_UNIQUE_PASSWORD"
 ```
 
-Naudok savo stiprų unikalų slaptažodį. Šių reikšmių ir JWT pasirašymo rakto negalima įrašyti į Git saugyklą.
+Naudok stiprų ir unikalų slaptažodį.
 
-### 4. Patikrinti `appsettings.json`
+### 5. `appsettings.json` konfigūracija
 
-Ne slapti JWT parametrai turi būti sukonfigūruoti:
+Ne slapti JWT nustatymai:
 
 ```json
 {
@@ -174,40 +411,64 @@ Ne slapti JWT parametrai turi būti sukonfigūruoti:
 }
 ```
 
-Jeigu šie nustatymai jau yra `appsettings.json`, nekopijuok antro tokio paties JSON objekto – papildyk esamą konfigūraciją.
+Jeigu šie nustatymai jau yra `appsettings.json`, nekopijuok antro identiško objekto – papildyk esamą konfigūraciją.
 
-### 5. Sukurti / atnaujinti duomenų bazės schemą
+### 6. Duomenų bazės migracijos
 
 ```bash
 dotnet ef database update
 ```
 
-Projektas turi EF Core migracijas. Naujoje duomenų bazėje ši komanda pritaiko visas migracijas. Programos paleidimo metu inicializatorius sukuria vaidmenis ir pradinį administratorių, jeigu jų dar nėra.
+Ši komanda pritaiko projekte esančias Entity Framework Core migracijas.
 
-### 6. Paleisti projektą
+Paleidimo metu duomenų bazės inicializatorius sukuria reikalingus vaidmenis ir pradinį administratorių, jeigu jų dar nėra.
+
+### 7. Projekto paleidimas
 
 ```bash
 dotnet build
 dotnet run
 ```
 
-Swagger UI (pagal dabartinę kūrimo aplinkos konfigūraciją):
+Projektas bus paleistas adresu, nurodytu paleidimo konfigūracijoje.
+
+Swagger UI kūrimo aplinkoje:
 
 `https://localhost:7030/swagger`
 
-## Testavimas per Swagger
+Vartotojo sąsaja:
 
-1. Užregistruoti naudotoją per `POST /api/auth/register`.
-2. Prisijungti per `POST /api/auth/login` ir išsisaugoti `accessToken` bei `refreshToken`.
-3. Swagger lange pasirinkti **Authorize** ir įvesti Access Token.
+`https://localhost:7030/`
+
+## Testavimas
+
+API endpointus galima testuoti per Swagger arba Postman.
+
+Rekomenduojama testavimo seka:
+
+1. Užregistruoti naują naudotoją per `POST /api/auth/register`.
+2. Prisijungti per `POST /api/auth/login`.
+3. Išsaugoti gautus Access Token ir Refresh Token.
 4. Išbandyti `GET /api/auth/me`.
-5. Išbandyti savo automobilio, techninės priežiūros įrašo ir paslaugos CRUD veiksmus.
-6. Panaudoti `POST /api/auth/refresh`: senasis Refresh Token turi būti atšauktas, o grąžintas naujas.
-7. Pakartotinai panaudojus seną Refresh Token, užklausa turi būti atmesta (`401`).
-8. Išbandyti `POST /api/auth/logout`: po atsijungimo turi būti atšaukti aktyvūs Refresh Token ir nebepriimamas senas Access Token.
-9. Pabandyti pasiekti kito naudotojo automobilį, priežiūros įrašą ar paslaugą pakeitus ID – prieiga neturi būti suteikta.
+5. Sukurti, peržiūrėti, redaguoti ir ištrinti automobilį.
+6. Sukurti, peržiūrėti, redaguoti ir ištrinti techninės priežiūros įrašą.
+7. Sukurti, peržiūrėti, redaguoti ir ištrinti paslaugą.
+8. Išbandyti Refresh Token atnaujinimą ir rotaciją.
+9. Išbandyti atsijungimą ir bandymą naudoti senus tokenus.
+10. Patikrinti, ar vienas naudotojas negali pasiekti kito naudotojo automobilių ir susijusių įrašų.
 
-## Naudojami HTTP būsenų kodai
+Taip pat reikia išbandyti pagrindines frontend funkcijas:
+
+- Prisijungimo ir registracijos formas.
+- Automobilių paiešką ir CRUD.
+- Priežiūros istorijos filtravimą ir CRUD.
+- Paslaugų paiešką ir CRUD.
+- Automobilio detalios informacijos puslapį.
+- Dashboard statistikos rodiklius.
+- Atsijungimo funkciją.
+- Mobiliojo ir kompiuterio ekrano išdėstymą.
+
+## HTTP būsenų kodai
 
 | Kodas | Reikšmė / pavyzdys |
 |---|---|
@@ -216,22 +477,31 @@ Swagger UI (pagal dabartinę kūrimo aplinkos konfigūraciją):
 | `204 No Content` | Sėkmingas atnaujinimas, ištrynimas arba atsijungimas |
 | `400 Bad Request` | Netinkami užklausos duomenys |
 | `401 Unauthorized` | Trūksta galiojančio Access Token arba Refresh Token netinkamas / nebegaliojantis |
-| `403 Forbidden` | Naudotojas autentifikuotas, bet jo vaidmuo neleidžia atlikti veiksmo |
+| `403 Forbidden` | Autentifikuotas naudotojas neturi teisės atlikti veiksmo |
 | `404 Not Found` | Resursas nerastas arba naudotojui neprieinamas |
-| `409 Conflict` | Registruojamas jau egzistuojantis el. paštas (jeigu endpointas grąžina šį kodą) |
+| `409 Conflict` | Registruojamas jau egzistuojantis el. pašto adresas |
 
-## Saugumo pastabos
+## Saugumo aspektai
 
-- Slaptažodžius valdo ASP.NET Core Identity; duomenų bazėje saugomas slaptažodžio hash, o ne pradinis slaptažodis.
-- EF Core LINQ užklausos parametrizuojamos; SQL tekstų su tiesiogiai įterpiamomis naudotojo reikšmėmis nenaudojama.
-- Vaidmenys tikrinami serverio pusėje, o automobilio savininkas nustatomas pagal autentifikuoto naudotojo ID.
+- Slaptažodžius valdo ASP.NET Core Identity.
+- Duomenų bazėje saugomas slaptažodžio hash, o ne pradinis slaptažodis.
+- JWT pasirašymo raktas ir administratoriaus slaptažodis saugomi User Secrets kūrimo aplinkoje.
+- Produkcinėje aplinkoje paslaptims turi būti naudojama saugi konfigūracijos arba paslapčių saugykla.
 - Refresh Token duomenų bazėje saugomas tik SHA-256 maišos pavidalu.
-- JWT pasirašymo raktas ir administratoriaus slaptažodis saugomi User Secrets kūrimo aplinkoje; produkcijoje naudotina saugi paslapčių saugykla / aplinkos kintamieji.
-- Access Token perduodamas per HTTPS naudojant `Authorization: Bearer` antraštę.
-- Atsijungimo metu pakeičiama naudotojo `SecurityStamp`; API tikrina šią reikšmę JWT validavimo metu, todėl anksčiau išduoti Access Token tampa negaliojantys.
+- Automobilio savininkas nustatomas serverio pusėje.
+- Prieiga prie resursų papildomai tikrinama pagal naudotojo vaidmenį ir nuosavybę.
+- API užklausos naudoja HTTPS ir `Authorization: Bearer` antraštę.
+- Kliento pusėje tokenai šiuo metu saugomi `sessionStorage`. Produkcinėje aplinkoje rekomenduojama įvertinti saugesnį tokenų saugojimo sprendimą, pavyzdžiui, HttpOnly, Secure ir SameSite slapukus.
 
 ## Ribojimai
 
-- Dviejų faktorių autentifikacija (2FA) šiame variante neįgyvendinta.
-- Klientas privalo saugiai laikyti Refresh Token ir siųsti jį tik per HTTPS.
-- `SecurityStamp` tikrinimas kiekvienai autentifikuotai užklausai reikalauja papildomo Identity naudotojo patikrinimo duomenų bazėje; tai kompromisas, pasirinktas tam, kad atsijungimas galėtų iš karto anuliuoti JWT.
+- Dviejų faktorių autentifikacija (2FA) neįgyvendinta.
+- El. pašto patvirtinimo ir slaptažodžio atkūrimo funkcijos šiame variante neįgyvendintos.
+- Sistema šiame etape veikia kūrimo aplinkoje; debesijos publikavimas dar turi būti atliktas.
+
+## Tolimesni darbai
+
+- Backend ir frontend publikavimas debesijos platformoje.
+- PostgreSQL duomenų bazės perkėlimas į debesijos aplinką.
+- Produkcinės aplinkos konfigūracijos ir paslapčių valdymo paruošimas.
+- Galutinis funkcionalumo, saugumo ir responsive dizaino testavimas.
