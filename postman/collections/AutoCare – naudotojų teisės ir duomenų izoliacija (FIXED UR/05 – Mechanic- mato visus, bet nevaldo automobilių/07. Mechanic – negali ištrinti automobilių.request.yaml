@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{carAId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{mechanicAccessToken}}
+scripts:
+  - type: beforeRequest
+    code: if (!pm.collectionVariables.get('mechanicAccessToken')) pm.execution.skipRequest();
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test('Mechanic automobilio ištrynimas draudžiamas (403)', () => pm.response.to.have.status(403));
+    language: text/javascript
+order: 7000

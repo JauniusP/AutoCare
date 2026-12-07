@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{mechanicEmail}}",
+      "password": "{{mechanicPassword}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      if (!pm.environment.get('mechanicEmail') || !pm.environment.get('mechanicPassword')) {
+        console.warn('Mechanic testai praleisti: Postman environment nustatykite mechanicEmail ir mechanicPassword.');
+        pm.execution.skipRequest();
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      let data = {};
+      try { data = pm.response.json(); } catch (e) {}
+      function val(o, k) { if (!o) return undefined; const p = k[0].toUpperCase()+k.slice(1); return o[k] ?? o[p]; }pm.test('Mechanic prisijungimas grąžina 200', () => pm.response.to.have.status(200));
+      const access = val(data, 'accessToken');
+      if (access) pm.collectionVariables.set('mechanicAccessToken', access);
+      pm.test('Mechanic gavo Access Token', () => pm.expect(access).to.be.a('string').and.not.empty);
+    language: text/javascript
+order: 1000

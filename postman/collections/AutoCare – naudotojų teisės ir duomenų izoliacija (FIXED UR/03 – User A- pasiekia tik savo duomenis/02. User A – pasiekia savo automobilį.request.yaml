@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{carAId}}"
+method: GET
+headers:
+  Authorization: Bearer {{userAAccessToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test('Savo automobilis pasiekiamas (200)', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 2000

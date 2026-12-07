@@ -1,0 +1,14 @@
+$kind: http-request
+name: 04. User B – svetimo automobilio priežiūros sąrašas turi grąžinti 404
+url: "{{baseUrl}}/api/cars/{{carAId}}/maintenance-records?page=1&pageSize=100"
+method: GET
+headers:
+  Authorization: Bearer {{userBAccessToken}}
+queryParams:
+  page: "1"
+  pageSize: "100"
+scripts:
+  - type: afterResponse
+    code: pm.test('Svetimo automobilio priežiūros įrašai neprieinami (404)', () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 4000

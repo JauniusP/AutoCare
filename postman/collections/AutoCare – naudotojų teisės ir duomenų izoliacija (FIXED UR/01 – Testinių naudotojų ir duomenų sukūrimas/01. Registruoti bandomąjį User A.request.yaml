@@ -1,0 +1,54 @@
+$kind: http-request
+description: Kolekcija sugeneruoja unikalų el. paštą kiekvienam paleidimui. Sukuriamas pirmasis paprastas naudotojas.
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{userAEmail}}",
+      "password": "{{testPassword}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.collectionVariables.unset('userAAccessToken');
+      pm.collectionVariables.unset('userARefreshToken');
+      pm.collectionVariables.unset('userBAccessToken');
+      pm.collectionVariables.unset('userBRefreshToken');
+      pm.collectionVariables.unset('adminAccessToken');
+      pm.collectionVariables.unset('mechanicAccessToken');
+      pm.collectionVariables.unset('carAId');
+      pm.collectionVariables.unset('carBId');
+      pm.collectionVariables.unset('recordAId');
+      pm.collectionVariables.unset('serviceAId');
+      const runId = pm.variables.replaceIn('{{$guid}}').replace(/-/g, '').substring(0, 12).toUpperCase();
+      pm.collectionVariables.set('runId', runId);
+      pm.collectionVariables.set('testPassword', pm.environment.get('testPassword') || 'TestUser123!');
+      pm.collectionVariables.set('userAEmail', `autocare.usera.${runId.toLowerCase()}@example.com`);
+      pm.collectionVariables.set('userBEmail', `autocare.userb.${runId.toLowerCase()}@example.com`);
+      pm.collectionVariables.set('testLicensePlateA', `P${runId.substring(0,5)}`);
+      pm.collectionVariables.set('testLicensePlateB', `Q${runId.substring(0,5)}`);
+      pm.collectionVariables.set('testVinA', `A${runId}0000`);
+      pm.collectionVariables.set('testVinB', `B${runId}0000`);
+      console.log('AutoCare test run:', runId);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      let data = {};
+      try { data = pm.response.json(); } catch (e) {}
+      function val(o, k) { if (!o) return undefined; const p = k[0].toUpperCase()+k.slice(1); return o[k] ?? o[p]; }pm.test('User A registracija grąžina 201 Created', () => pm.response.to.have.status(201));
+      const access = val(data, 'accessToken');
+      const refresh = val(data, 'refreshToken');
+      if (access && refresh) {
+        pm.collectionVariables.set('userAAccessToken', access);
+        pm.collectionVariables.set('userARefreshToken', refresh);
+      }
+      pm.test('Registracijos atsakyme yra abu tokenai', () => {
+        pm.expect(access, 'Access Token').to.be.a('string').and.not.empty;
+        pm.expect(refresh, 'Refresh Token').to.be.a('string').and.not.empty;
+      });
+    language: text/javascript
+order: 1000

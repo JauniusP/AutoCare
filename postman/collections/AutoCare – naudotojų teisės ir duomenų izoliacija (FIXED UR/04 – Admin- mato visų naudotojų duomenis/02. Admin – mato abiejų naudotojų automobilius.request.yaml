@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars?page=1&pageSize=100"
+method: GET
+headers:
+  Authorization: Bearer {{adminAccessToken}}
+queryParams:
+  page: "1"
+  pageSize: "100"
+scripts:
+  - type: beforeRequest
+    code: if (!pm.collectionVariables.get('adminAccessToken')) pm.execution.skipRequest();
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      let data = {};
+      try { data = pm.response.json(); } catch (e) {}
+      function val(o, k) { if (!o) return undefined; const p = k[0].toUpperCase()+k.slice(1); return o[k] ?? o[p]; }pm.test('Admin automobilių sąrašas grąžina 200', () => pm.response.to.have.status(200));
+      const ids = (val(data, 'items') || []).map(c => String(val(c, 'id')));
+      pm.test('Admin mato User A automobilį', () => pm.expect(ids).to.include(String(pm.collectionVariables.get('carAId'))));
+      pm.test('Admin mato User B automobilį', () => pm.expect(ids).to.include(String(pm.collectionVariables.get('carBId'))));
+    language: text/javascript
+order: 2000

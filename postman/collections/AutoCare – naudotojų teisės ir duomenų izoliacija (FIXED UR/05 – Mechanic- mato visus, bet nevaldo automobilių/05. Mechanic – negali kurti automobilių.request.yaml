@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars"
+method: POST
+headers:
+  Authorization: Bearer {{mechanicAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "make": "ShouldNotCreate",
+      "model": "MechanicTest",
+      "year": 2020,
+      "licensePlate": "MCH999",
+      "vin": "MCH00000000000000",
+      "mileage": 1000
+    }
+scripts:
+  - type: beforeRequest
+    code: if (!pm.collectionVariables.get('mechanicAccessToken')) pm.execution.skipRequest();
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test('Mechanic automobilio kūrimas draudžiamas (403)', () => pm.response.to.have.status(403));
+    language: text/javascript
+order: 5000

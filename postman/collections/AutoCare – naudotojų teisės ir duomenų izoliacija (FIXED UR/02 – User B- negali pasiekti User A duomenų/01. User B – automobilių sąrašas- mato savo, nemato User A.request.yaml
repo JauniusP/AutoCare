@@ -1,0 +1,21 @@
+$kind: http-request
+name: "01. User B – automobilių sąrašas: mato savo, nemato User A"
+url: "{{baseUrl}}/api/cars?page=1&pageSize=100"
+method: GET
+headers:
+  Authorization: Bearer {{userBAccessToken}}
+queryParams:
+  page: "1"
+  pageSize: "100"
+scripts:
+  - type: afterResponse
+    code: |-
+      let data = {};
+      try { data = pm.response.json(); } catch (e) {}
+      function val(o, k) { if (!o) return undefined; const p = k[0].toUpperCase()+k.slice(1); return o[k] ?? o[p]; }pm.test('Automobilių sąrašas grąžina 200', () => pm.response.to.have.status(200));
+      const cars = val(data, 'items') || [];
+      const ids = cars.map(c => val(c, 'id'));
+      pm.test('User B mato savo automobilį', () => pm.expect(ids.map(String)).to.include(String(pm.collectionVariables.get('carBId'))));
+      pm.test('User B nemato User A automobilio', () => pm.expect(ids.map(String)).not.to.include(String(pm.collectionVariables.get('carAId'))));
+    language: text/javascript
+order: 1000

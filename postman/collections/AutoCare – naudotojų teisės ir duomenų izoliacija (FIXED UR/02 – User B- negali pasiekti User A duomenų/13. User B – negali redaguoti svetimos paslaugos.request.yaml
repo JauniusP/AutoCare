@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services/{{serviceAId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{userBAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maintenanceRecordId": {{recordAId}},
+      "name": "Neturėtų būti sukurta",
+      "description": "Bandymas pasiekti svetimą įrašą",
+      "price": 1
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Svetimos paslaugos redagavimas atmetamas (404)', () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 13000

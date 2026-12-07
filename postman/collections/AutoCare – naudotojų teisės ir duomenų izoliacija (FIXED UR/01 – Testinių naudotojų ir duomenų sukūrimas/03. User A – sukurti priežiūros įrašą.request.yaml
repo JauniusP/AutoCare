@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{carAId}}/maintenance-records"
+method: POST
+headers:
+  Authorization: Bearer {{userAAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "date": "2025-06-15T12:00:00",
+      "mileage": 120500,
+      "description": "Postman testas: alyvos ir filtrų patikra"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      let data = {};
+      try { data = pm.response.json(); } catch (e) {}
+      function val(o, k) { if (!o) return undefined; const p = k[0].toUpperCase()+k.slice(1); return o[k] ?? o[p]; }pm.test('User A gali sukurti priežiūros įrašą (201)', () => pm.response.to.have.status(201));
+      const id = val(data, 'id');
+      if (id !== undefined) pm.collectionVariables.set('recordAId', id);
+      pm.test('Sukurtas priežiūros įrašas turi ID', () => pm.expect(id).to.exist);
+    language: text/javascript
+order: 3000

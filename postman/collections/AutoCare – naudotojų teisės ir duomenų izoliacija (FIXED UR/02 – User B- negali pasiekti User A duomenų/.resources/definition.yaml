@@ -1,0 +1,4 @@
+$kind: collection
+name: "02 – User B: negali pasiekti User A duomenų"
+description: Tikrina, kad naudotojas negali peržiūrėti, kurti, redaguoti ar trinti kito naudotojo automobilio ir su juo susijusių įrašų.
+order: 2000

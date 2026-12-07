@@ -1,0 +1,4 @@
+$kind: collection
+name: "03 – User A: pasiekia tik savo duomenis"
+description: Teigiami savininko prieigos testai.
+order: 3000

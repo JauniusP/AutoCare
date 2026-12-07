@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services/{{serviceAId}}"
+method: GET
+headers:
+  Authorization: Bearer {{mechanicAccessToken}}
+scripts:
+  - type: beforeRequest
+    code: if (!pm.collectionVariables.get('mechanicAccessToken')) pm.execution.skipRequest();
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test('Mechanic pasiekia User A paslaugą (200)', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 4000

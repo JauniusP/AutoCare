@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/services"
+method: POST
+headers:
+  Authorization: Bearer {{userAAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maintenanceRecordId": {{recordAId}},
+      "name": "Postman testas – alyvos keitimas",
+      "description": "Testinis paslaugos įrašas, bus pašalintas kolekcijos pabaigoje.",
+      "price": 45.5
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      let data = {};
+      try { data = pm.response.json(); } catch (e) {}
+      function val(o, k) { if (!o) return undefined; const p = k[0].toUpperCase()+k.slice(1); return o[k] ?? o[p]; }pm.test('User A gali sukurti paslaugą (201)', () => pm.response.to.have.status(201));
+      const id = val(data, 'id');
+      if (id !== undefined) pm.collectionVariables.set('serviceAId', id);
+      pm.test('Sukurta paslauga turi ID', () => pm.expect(id).to.exist);
+    language: text/javascript
+order: 4000

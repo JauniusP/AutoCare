@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars?page=1&pageSize=100"
+method: GET
+headers:
+  Authorization: Bearer {{userAAccessToken}}
+queryParams:
+  page: "1"
+  pageSize: "100"
+scripts:
+  - type: afterResponse
+    code: |-
+      let data = {};
+      try { data = pm.response.json(); } catch (e) {}
+      function val(o, k) { if (!o) return undefined; const p = k[0].toUpperCase()+k.slice(1); return o[k] ?? o[p]; }pm.test('User A automobilių sąrašas grąžina 200', () => pm.response.to.have.status(200));
+      const cars = val(data, 'items') || [];
+      const ids = cars.map(c => val(c, 'id')).map(String);
+      pm.test('User A mato savo automobilį', () => pm.expect(ids).to.include(String(pm.collectionVariables.get('carAId'))));
+      pm.test('User A nemato User B automobilio', () => pm.expect(ids).not.to.include(String(pm.collectionVariables.get('carBId'))));
+    language: text/javascript
+order: 1000

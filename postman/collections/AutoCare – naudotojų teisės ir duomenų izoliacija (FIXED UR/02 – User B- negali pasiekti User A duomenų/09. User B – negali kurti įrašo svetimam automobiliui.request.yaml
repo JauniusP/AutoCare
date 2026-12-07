@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{carAId}}/maintenance-records"
+method: POST
+headers:
+  Authorization: Bearer {{userBAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "date": "2025-06-16T12:00:00",
+      "mileage": 120600,
+      "description": "Neturėtų būti sukurta"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Įrašo kūrimas svetimam automobiliui atmetamas (404)', () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 9000

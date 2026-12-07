@@ -1,0 +1,4 @@
+$kind: collection
+name: "04 – Admin: mato visų naudotojų duomenis"
+description: Reikia užpildyti adminEmail ir adminPassword environment kintamuosius. Jei jie tušti, šie prašymai praleidžiami.
+order: 4000

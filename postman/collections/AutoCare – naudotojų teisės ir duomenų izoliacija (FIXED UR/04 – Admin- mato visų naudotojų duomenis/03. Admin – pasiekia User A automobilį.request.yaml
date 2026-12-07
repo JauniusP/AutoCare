@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{carAId}}"
+method: GET
+headers:
+  Authorization: Bearer {{adminAccessToken}}
+scripts:
+  - type: beforeRequest
+    code: if (!pm.collectionVariables.get('adminAccessToken')) pm.execution.skipRequest();
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test('Admin pasiekia bet kurio naudotojo automobilį (200)', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 3000

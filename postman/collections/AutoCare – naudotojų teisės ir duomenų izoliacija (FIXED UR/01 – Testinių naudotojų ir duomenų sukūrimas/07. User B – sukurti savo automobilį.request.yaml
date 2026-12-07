@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars"
+method: POST
+headers:
+  Authorization: Bearer {{userBAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "make": "Postman",
+      "model": "RoleTest-B",
+      "year": 2021,
+      "licensePlate": "{{testLicensePlateB}}",
+      "vin": "{{testVinB}}",
+      "mileage": 80000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      let data = {};
+      try { data = pm.response.json(); } catch (e) {}
+      function val(o, k) { if (!o) return undefined; const p = k[0].toUpperCase()+k.slice(1); return o[k] ?? o[p]; }pm.test('User B gali sukurti savo automobilį (201)', () => pm.response.to.have.status(201));
+      const id = val(data, 'id');
+      if (id !== undefined) pm.collectionVariables.set('carBId', id);
+      pm.test('Sukurtas User B automobilis turi ID', () => pm.expect(id).to.exist);
+    language: text/javascript
+order: 7000

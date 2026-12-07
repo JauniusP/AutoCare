@@ -1,0 +1,16 @@
+$kind: http-request
+name: 05. User A – patikrinti vaidmenį per /me
+url: "{{baseUrl}}/api/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{userAAccessToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      let data = {};
+      try { data = pm.response.json(); } catch (e) {}
+      function val(o, k) { if (!o) return undefined; const p = k[0].toUpperCase()+k.slice(1); return o[k] ?? o[p]; }pm.test('/me grąžina 200', () => pm.response.to.have.status(200));
+      const roles = val(data, 'roles') || [];
+      pm.test('Naujai registruotas naudotojas turi User vaidmenį', () => pm.expect(roles).to.include('User'));
+    language: text/javascript
+order: 5000

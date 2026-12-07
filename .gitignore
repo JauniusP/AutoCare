@@ -1,2 +1,11 @@
-.vs/
-/appsettings.json
+﻿.vs/
+bin/
+obj/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.log
+appsettings.json
+appsettings.*.json

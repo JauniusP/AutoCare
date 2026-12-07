@@ -1,0 +1,4 @@
+$kind: collection
+name: "05 – Mechanic: mato visus, bet nevaldo automobilių"
+description: Reikia užpildyti mechanicEmail ir mechanicPassword environment kintamuosius. Tikrinamas peržiūrėjimas ir 403 atsakymas automobilio POST/PUT/DELETE veiksmams.
+order: 5000

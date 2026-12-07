@@ -1,0 +1,11 @@
+$kind: http-request
+name: 05. User B – svetimas priežiūros įrašas turi grąžinti 404
+url: "{{baseUrl}}/api/maintenance-records/{{recordAId}}"
+method: GET
+headers:
+  Authorization: Bearer {{userBAccessToken}}
+scripts:
+  - type: afterResponse
+    code: pm.test('Svetimas priežiūros įrašas neprieinamas (404)', () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 5000

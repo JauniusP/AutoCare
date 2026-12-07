@@ -1,0 +1,22 @@
+$kind: collection
+name: AutoCare – naudotojų teisės ir duomenų izoliacija (FIXED URLs)
+description: "Pataisyta Postman v2.1 kolekcija: kiekviena užklausa turi pilną URL raw + parsed host/path/query laukus. Automatiškai sukuria User A ir User B, jų testinius duomenis, tikrina nuosavybės izoliaciją, Admin ir Mechanic prieigą, o pabaigoje pašalina sukurtus testinius resursus. Admin ir Mechanic testams reikia atitinkamų prisijungimo duomenų aktyvioje Postman aplinkoje. Kolekciją paleiskite nuo šaknies (Run collection), ne nuo atskiro aplanko."
+variables:
+  runId: ""
+  testPassword: TestUser123!
+  userAEmail: ""
+  userBEmail: ""
+  userAAccessToken: ""
+  userARefreshToken: ""
+  userBAccessToken: ""
+  userBRefreshToken: ""
+  adminAccessToken: ""
+  mechanicAccessToken: ""
+  carAId: ""
+  carBId: ""
+  recordAId: ""
+  serviceAId: ""
+  testLicensePlateA: ""
+  testLicensePlateB: ""
+  testVinA: ""
+  testVinB: ""

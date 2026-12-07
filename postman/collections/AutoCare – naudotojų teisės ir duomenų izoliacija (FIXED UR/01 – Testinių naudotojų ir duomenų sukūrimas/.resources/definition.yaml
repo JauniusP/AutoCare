@@ -1,0 +1,3 @@
+$kind: collection
+description: Paleiskite visą kolekciją iš eilės. Sukuriami du atskiri User naudotojai, jų automobiliai, o User A automobiliui – priežiūros įrašas ir paslauga.
+order: 1000

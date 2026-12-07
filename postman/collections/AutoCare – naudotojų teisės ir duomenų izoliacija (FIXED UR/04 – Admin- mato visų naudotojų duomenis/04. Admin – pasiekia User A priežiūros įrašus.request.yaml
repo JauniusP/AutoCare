@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{carAId}}/maintenance-records?page=1&pageSize=100"
+method: GET
+headers:
+  Authorization: Bearer {{adminAccessToken}}
+queryParams:
+  page: "1"
+  pageSize: "100"
+scripts:
+  - type: beforeRequest
+    code: if (!pm.collectionVariables.get('adminAccessToken')) pm.execution.skipRequest();
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      let data = {};
+      try { data = pm.response.json(); } catch (e) {}
+      function val(o, k) { if (!o) return undefined; const p = k[0].toUpperCase()+k.slice(1); return o[k] ?? o[p]; }pm.test('Admin priežiūros sąrašas grąžina 200', () => pm.response.to.have.status(200));
+      const ids = (val(data, 'items') || []).map(x => String(val(x, 'id')));
+      pm.test('Admin mato User A priežiūros įrašą', () => pm.expect(ids).to.include(String(pm.collectionVariables.get('recordAId'))));
+    language: text/javascript
+order: 4000

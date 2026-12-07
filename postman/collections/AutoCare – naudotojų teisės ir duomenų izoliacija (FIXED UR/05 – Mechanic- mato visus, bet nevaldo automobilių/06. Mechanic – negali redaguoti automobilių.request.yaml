@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cars/{{carAId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{mechanicAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "make": "ShouldNotUpdate",
+      "model": "ForeignCar",
+      "year": 2020,
+      "licensePlate": "{{testLicensePlateA}}",
+      "vin": "{{testVinA}}",
+      "mileage": 120001
+    }
+scripts:
+  - type: beforeRequest
+    code: if (!pm.collectionVariables.get('mechanicAccessToken')) pm.execution.skipRequest();
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test('Mechanic automobilio redagavimas draudžiamas (403)', () => pm.response.to.have.status(403));
+    language: text/javascript
+order: 6000

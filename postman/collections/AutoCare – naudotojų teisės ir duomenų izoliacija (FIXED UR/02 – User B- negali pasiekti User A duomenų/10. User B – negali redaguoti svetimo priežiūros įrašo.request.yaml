@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/maintenance-records/{{recordAId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{userBAccessToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "carId": {{carAId}},
+      "date": "2025-06-15",
+      "mileage": 120500,
+      "description": "Neturėtų būti atnaujinta"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Svetimo priežiūros įrašo redagavimas atmetamas (404)', () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 10000
