@@ -15,6 +15,7 @@ Projektas sukurtas naudojant ASP.NET Core MVC, ASP.NET Core Web API, Entity Fram
 - [Autentifikacija ir autorizacija](#autentifikacija-ir-autorizacija)
 - [REST API](#rest-api)
 - [Konfigūracija ir paleidimas](#konfigūracija-ir-paleidimas)
+- [Publikavimas](#publikavimas)
 - [Testavimas](#testavimas)
 - [HTTP būsenų kodai](#http-būsenų-kodai)
 - [Saugumo aspektai](#saugumo-aspektai)
@@ -185,7 +186,10 @@ AutoCare/
 │
 ├── Migrations/
 │
-├── appsettings.json
+├── Dockerfile
+├── .dockerignore
+├── api-spec.yaml
+├── appsettings.json  (vietinė konfigūracija; failas nekeliamas į Git)
 ├── Program.cs
 └── README.md
 ```
@@ -295,7 +299,7 @@ Refresh Token perduodamas tik `/api/auth/refresh` užklausos JSON turinyje.
 
 ## REST API
 
-API endpointai grąžina JSON duomenis. API dokumentacija pateikiama per Swagger / OpenAPI.
+API endpointai grąžina JSON duomenis. Išsami API specifikacija pateikta atskirame [OpenAPI faile](api-spec.yaml). Kūrimo aplinkoje API galima peržiūrėti ir testuoti per Swagger UI (`/swagger`).
 
 ### Autentifikacija – `/api/auth`
 
@@ -440,6 +444,24 @@ Vartotojo sąsaja:
 
 `https://localhost:7030/`
 
+## Publikavimas
+
+Projektas publikuotas **Render** platformoje. ASP.NET Core MVC vartotojo sąsaja ir ASP.NET Core Web API yra vienoje ASP.NET Core programoje, todėl abi dalys talpinamos tame pačiame Render Web Service.
+
+### Diegimo architektūra
+
+- **Render Web Service** – Docker konteineris, kuriame vykdoma ASP.NET Core programa. Jis aptarnauja Razor Views puslapius ir REST API endpointus.
+- **Dockerfile** – saugyklos šakniniame kataloge esantis failas, pagal kurį Render sukuria programos Docker atvaizdą.
+- **Render PostgreSQL** – atskira valdoma PostgreSQL duomenų bazė, kurioje saugomi naudotojai, automobiliai, techninės priežiūros įrašai, paslaugos ir Refresh Token duomenys.
+
+### Produkcinės aplinkos konfigūracija
+
+Prisijungimo prie duomenų bazės eilutė, JWT pasirašymo raktas ir pradinio administratoriaus prisijungimo duomenys nustatomi Render Web Service aplinkos kintamuosiuose. Slapti duomenys nėra saugomi Git saugykloje. Programa paleidimo metu pritaiko trūkstamas Entity Framework Core migracijas (`Database.MigrateAsync()`) ir vykdo duomenų inicializatorių.
+
+**Viešas svetainės adresas:** įrašyk čia Render Web Service sugeneruotą URL (pvz., `https://<paslaugos-pavadinimas>.onrender.com`).
+
+**Svarbu:** MVC vartotojo sąsaja ir REST API nėra atskiri diegimo vienetai – abi dalys pasiekiamos per tą patį viešą Render adresą.
+
 ## Testavimas
 
 API endpointus galima testuoti per Swagger arba Postman.
@@ -493,15 +515,4 @@ Taip pat reikia išbandyti pagrindines frontend funkcijas:
 - API užklausos naudoja HTTPS ir `Authorization: Bearer` antraštę.
 - Kliento pusėje tokenai šiuo metu saugomi `sessionStorage`. Produkcinėje aplinkoje rekomenduojama įvertinti saugesnį tokenų saugojimo sprendimą, pavyzdžiui, HttpOnly, Secure ir SameSite slapukus.
 
-## Ribojimai
 
-- Dviejų faktorių autentifikacija (2FA) neįgyvendinta.
-- El. pašto patvirtinimo ir slaptažodžio atkūrimo funkcijos šiame variante neįgyvendintos.
-- Sistema šiame etape veikia kūrimo aplinkoje; debesijos publikavimas dar turi būti atliktas.
-
-## Tolimesni darbai
-
-- Backend ir frontend publikavimas debesijos platformoje.
-- PostgreSQL duomenų bazės perkėlimas į debesijos aplinką.
-- Produkcinės aplinkos konfigūracijos ir paslapčių valdymo paruošimas.
-- Galutinis funkcionalumo, saugumo ir responsive dizaino testavimas.
