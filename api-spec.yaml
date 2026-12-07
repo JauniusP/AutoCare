@@ -17,8 +17,8 @@ info:
       `User` gali keisti tik savo automobilius.
     - Naujos registracijos metu automatiškai priskiriamas `User` vaidmuo.
 servers:
-  - url: /
-    description: Tas pats hostas, kuriame publikuota AutoCare programa (pvz., Render).
+  - url: https://autocare-4zy5.onrender.com
+    description: Viešai publikuota AutoCare aplinka Render platformoje.
 tags:
   - name: Authentication
     description: Registracija, prisijungimas, žetonų atnaujinimas ir naudotojo sesija.
@@ -34,7 +34,9 @@ paths:
       tags: [Authentication]
       operationId: register
       summary: Registruoja naują naudotoją
-      description: Sukuria naudotoją, priskiria `User` vaidmenį ir grąžina Access bei Refresh žetonus.
+      description: "Sukuria naudotoją, priskiria `User` vaidmenį ir grąžina Access bei Refresh žetonus.\n\nUžklausos
+        JSON pavyzdys pateiktas `requestBody` dalyje; sėkmingo atsakymo pavyzdys – atitinkamo atsako kodo `application/json`
+        dalyje."
       requestBody:
         required: true
         content:
@@ -87,7 +89,9 @@ paths:
       tags: [Authentication]
       operationId: login
       summary: Prisijungia prie sistemos
-      description: Patikrina el. paštą ir slaptažodį. Neteisingi bandymai didina nesėkmingų prisijungimų skaitiklį.
+      description: "Patikrina el. paštą ir slaptažodį. Neteisingi bandymai didina nesėkmingų prisijungimų skaitiklį.\n\
+        \nUžklausos JSON pavyzdys pateiktas `requestBody` dalyje; sėkmingo atsakymo pavyzdys – atitinkamo atsako
+        kodo `application/json` dalyje."
       requestBody:
         required: true
         content:
@@ -111,11 +115,12 @@ paths:
                 refreshToken: <refresh-token>
                 refreshTokenExpiresAt: '2026-12-14T13:45:00Z'
         '400':
-          description: Netinkamas užklausos formatas arba trūksta privalomų laukų.
+          description: Netinkamas užklausos formatas arba trūksta / neteisingai pateikti privalomi laukai.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorPayload'
+              example: "The Email field is not a valid e-mail address."
         '401':
           description: Neteisingi prisijungimo duomenys arba paskyra laikinai užblokuota.
           content:
@@ -129,7 +134,9 @@ paths:
       tags: [Authentication]
       operationId: refreshTokens
       summary: Atnaujina Access ir Refresh žetonus
-      description: Panaudoja galiojantį Refresh Token, jį atšaukia ir išduoda naują Access bei Refresh žetonų porą.
+      description: "Panaudoja galiojantį Refresh Token, jį atšaukia ir išduoda naują Access bei Refresh žetonų porą.\n\
+        \nUžklausos JSON pavyzdys pateiktas `requestBody` dalyje; sėkmingo atsakymo pavyzdys – atitinkamo atsako
+        kodo `application/json` dalyje."
       requestBody:
         required: true
         content:
@@ -157,6 +164,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorPayload'
+              example: "The RefreshToken field is required."
         '401':
           description: Refresh Token neteisingas, pasibaigęs arba jau panaudotas.
           content:
@@ -170,12 +178,15 @@ paths:
       tags: [Authentication]
       operationId: logout
       summary: Atsijungia iš sistemos
-      description: Atšaukia naudotojo Refresh Token sesijas ir atnaujina SecurityStamp. Reikalingas galiojantis Access Token.
+      description: "Atšaukia naudotojo Refresh Token sesijas ir atnaujina SecurityStamp. Reikalingas galiojantis
+        Access Token.\n\nUžklausos pavyzdys: `POST /api/auth/logout`. Reikalinga antraštė `Authorization: Bearer
+        <access-token>`. JSON turinys nesiunčiamas."
       security:
         - bearerAuth: []
       responses:
         '204':
-          description: Atsijungta sėkmingai; atsakymo turinio nėra.
+          description: 'Atsijungta sėkmingai; atsakymo turinio nėra. Atsakymo pavyzdys: tuščias turinys (response
+            body nesiunčiamas).'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /api/auth/me:
@@ -199,12 +210,15 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+      description: 'Užklausos pavyzdys: `GET /api/auth/me`. Reikalinga antraštė `Authorization: Bearer <access-token>`.'
   /api/cars:
     get:
       tags: [Cars]
       operationId: getCars
       summary: Grąžina automobilių sąrašą
-      description: Grąžina puslapiuojamą ir pagal markę bei modelį filtruojamą automobilių sąrašą. `User` mato tik savo automobilius; `Admin` ir `Mechanic` – visus.
+      description: "Grąžina puslapiuojamą ir pagal markę bei modelį filtruojamą automobilių sąrašą. `User` mato
+        tik savo automobilius; `Admin` ir `Mechanic` – visus.\n\nUžklausos pavyzdys: `GET /api/cars?page=1&pageSize=10&make=Toyota&model=Corolla`.
+        Reikalinga antraštė `Authorization: Bearer <access-token>`."
       security:
         - bearerAuth: []
       parameters:
@@ -254,13 +268,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorPayload'
+              example: "page turi būti bent 1, o pageSize turi būti nuo 1 iki 100."
         '401':
           $ref: '#/components/responses/Unauthorized'
     post:
       tags: [Cars]
       operationId: createCar
       summary: Sukuria automobilį
-      description: Automobilio savininkas nustatomas pagal prisijungusio naudotojo ID. Leidžiama `Admin` ir `User` vaidmenims.
+      description: "Automobilio savininkas nustatomas pagal prisijungusio naudotojo ID. Leidžiama `Admin` ir `User`
+        vaidmenims.\n\nUžklausos JSON pavyzdys pateiktas `requestBody` dalyje; sėkmingo atsakymo pavyzdys – atitinkamo
+        atsako kodo `application/json` dalyje."
       security:
         - bearerAuth: []
       requestBody:
@@ -311,7 +328,8 @@ paths:
       tags: [Cars]
       operationId: getCar
       summary: Grąžina vieną automobilį
-      description: Grąžina automobilio informaciją, priežiūros įrašus ir susijusias paslaugas.
+      description: "Grąžina automobilio informaciją, priežiūros įrašus ir susijusias paslaugas.\n\nUžklausos pavyzdys:
+        `GET /api/cars/17`. Reikalinga antraštė `Authorization: Bearer <access-token>`."
       security:
         - bearerAuth: []
       responses:
@@ -331,14 +349,21 @@ paths:
                 mileage: 124000
                 maintenanceRecords: []
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: Automobilis nerastas arba naudotojas neturi prieigos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+              example: "Automobilis su ID 17 nerastas."
         '401':
           $ref: '#/components/responses/Unauthorized'
     put:
       tags: [Cars]
       operationId: updateCar
       summary: Atnaujina automobilį
-      description: "`Admin` gali atnaujinti visus automobilius, `User` – tik savo. `Mechanic` šio veiksmo atlikti negali."
+      description: "`Admin` gali atnaujinti visus automobilius, `User` – tik savo. `Mechanic` šio veiksmo atlikti
+        negali.\n\nUžklausos JSON pavyzdys pateiktas `requestBody` dalyje; sėkmingo atsakymo pavyzdys – atitinkamo
+        atsako kodo `application/json` dalyje."
       security:
         - bearerAuth: []
       requestBody:
@@ -356,13 +381,16 @@ paths:
               mileage: 125000
       responses:
         '204':
-          description: Automobilis atnaujintas; atsakymo turinio nėra.
+          description: 'Automobilis atnaujintas; atsakymo turinio nėra. Atsakymo pavyzdys: tuščias turinys (response
+            body nesiunčiamas).'
         '400':
           description: Netinkami duomenys arba valstybinis numeris jau naudojamas.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorPayload'
+              example:
+                message: Automobilis su tokiu valstybiniu numeriu jau egzistuoja.
         '404':
           $ref: '#/components/responses/NotFound'
         '401':
@@ -373,12 +401,15 @@ paths:
       tags: [Cars]
       operationId: deleteCar
       summary: Ištrina automobilį
-      description: "`Admin` gali ištrinti visus automobilius, `User` – tik savo. `Mechanic` šio veiksmo atlikti negali. Susiję priežiūros įrašai šalinami pagal kaskadinį ryšį."
+      description: "`Admin` gali ištrinti visus automobilius, `User` – tik savo. `Mechanic` šio veiksmo atlikti
+        negali. Susiję priežiūros įrašai šalinami pagal kaskadinį ryšį.\n\nUžklausos pavyzdys: `DELETE /api/cars/17`.
+        Reikalinga antraštė `Authorization: Bearer <access-token>`. JSON turinys nesiunčiamas."
       security:
         - bearerAuth: []
       responses:
         '204':
-          description: Automobilis ištrintas; atsakymo turinio nėra.
+          description: 'Automobilis ištrintas; atsakymo turinio nėra. Atsakymo pavyzdys: tuščias turinys (response
+            body nesiunčiamas).'
         '404':
           $ref: '#/components/responses/NotFound'
         '401':
@@ -392,7 +423,8 @@ paths:
       tags: [Cars]
       operationId: getCarHistory
       summary: Grąžina automobilio techninės priežiūros istoriją
-      description: Grąžina automobilį, jo priežiūros įrašus, atliktas paslaugas ir susijusių API resursų nuorodas.
+      description: "Grąžina automobilį, jo priežiūros įrašus, atliktas paslaugas ir susijusių API resursų nuorodas.\n\
+        \nUžklausos pavyzdys: `GET /api/cars/17/history`. Reikalinga antraštė `Authorization: Bearer <access-token>`."
       security:
         - bearerAuth: []
       responses:
@@ -429,7 +461,9 @@ paths:
       tags: [Maintenance records]
       operationId: getCarMaintenanceRecords
       summary: Grąžina automobilio priežiūros įrašus
-      description: Grąžina konkretaus automobilio puslapiuojamus priežiūros įrašus. `User` gali pasiekti tik savo automobilį; `Admin` ir `Mechanic` – visus.
+      description: "Grąžina konkretaus automobilio puslapiuojamus priežiūros įrašus. `User` gali pasiekti tik savo
+        automobilį; `Admin` ir `Mechanic` – visus.\n\nUžklausos pavyzdys: `GET /api/cars/17/maintenance-records?page=1&pageSize=10`.
+        Reikalinga antraštė `Authorization: Bearer <access-token>`."
       security:
         - bearerAuth: []
       parameters:
@@ -475,10 +509,10 @@ paths:
                 totalCount: 1
                 totalPages: 1
                 filters:
-                  fromDate: null
-                  toDate: null
-                  minMileage: null
-                  maxMileage: null
+                  fromDate:
+                  toDate:
+                  minMileage:
+                  maxMileage:
                 items:
                   - id: 31
                     carId: 17
@@ -487,17 +521,20 @@ paths:
                     description: Stabdžių sistemos patikra
                     services: []
         '400':
-          description: Netinkami puslapiavimo arba filtravimo parametrai.
+          description: Netinkami puslapiavimo, datos arba ridos filtro parametrai.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorPayload'
+              example:
+                message: fromDate negali būti vėlesnė už toDate.
         '404':
           description: Automobilis nerastas arba naudotojas neturi prieigos.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MessageError'
+                $ref: '#/components/schemas/ErrorPayload'
+              example: "Automobilis nerastas."
         '401':
           $ref: '#/components/responses/Unauthorized'
     post:
@@ -530,19 +567,23 @@ paths:
                 mileage: 123000
                 description: Stabdžių sistemos patikra
         '400':
-          description: Netinkami duomenys arba nenurodyta data.
+          description: Netinkami priežiūros įrašo duomenys, pavyzdžiui, nenurodyta data.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorPayload'
+              example: "The Date field is required."
         '404':
           description: Automobilis nerastas arba naudotojas neturi prieigos.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MessageError'
+                $ref: '#/components/schemas/ErrorPayload'
+              example: "Automobilis nerastas."
         '401':
           $ref: '#/components/responses/Unauthorized'
+      description: Užklausos JSON pavyzdys pateiktas `requestBody` dalyje; sėkmingo atsakymo pavyzdys – 
+        atitinkamo atsako kodo `application/json` dalyje.
   /api/cars/{carId}/maintenance-records/{recordId}/services:
     parameters:
       - $ref: '#/components/parameters/CarId'
@@ -569,14 +610,17 @@ paths:
                   description: Patikrintos stabdžių kaladėlės ir diskai
                   price: 65.00
         '404':
-          description: Automobilis arba jam priklausantis priežiūros įrašas nerastas.
+          description: Priežiūros įrašas nerastas arba nepriklauso nurodytam automobiliui.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MessageError'
+                $ref: '#/components/schemas/ErrorPayload'
+              example: "Techninės priežiūros įrašas nerastas arba nepriklauso nurodytam automobiliui."
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+      description: 'Užklausos pavyzdys: `GET /api/cars/17/maintenance-records/31/services`. Reikalinga antraštė
+        `Authorization: Bearer <access-token>`.'
   /api/maintenance-records/{id}:
     parameters:
       - $ref: '#/components/parameters/Id'
@@ -601,14 +645,23 @@ paths:
                 description: Stabdžių sistemos patikra
                 services: []
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: Priežiūros įrašas nerastas arba naudotojas neturi prieigos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+              example: "Priežiūros įrašas su ID 31 nerastas."
         '401':
           $ref: '#/components/responses/Unauthorized'
+      description: 'Užklausos pavyzdys: `GET /api/maintenance-records/31`. Reikalinga antraštė `Authorization: Bearer
+        <access-token>`.'
     put:
       tags: [Maintenance records]
       operationId: updateMaintenanceRecord
       summary: Atnaujina priežiūros įrašą
-      description: Galima perkelti įrašą kitam automobiliui tik tada, jei naudotojas turi prieigą prie to automobilio.
+      description: "Galima perkelti įrašą kitam automobiliui tik tada, jei naudotojas turi prieigą prie to automobilio.\n\
+        \nUžklausos JSON pavyzdys pateiktas `requestBody` dalyje; sėkmingo atsakymo pavyzdys – atitinkamo atsako
+        kodo `application/json` dalyje."
       security:
         - bearerAuth: []
       requestBody:
@@ -624,19 +677,23 @@ paths:
               description: Pakartotinė stabdžių sistemos patikra
       responses:
         '204':
-          description: Priežiūros įrašas atnaujintas; atsakymo turinio nėra.
+          description: 'Priežiūros įrašas atnaujintas; atsakymo turinio nėra. Atsakymo pavyzdys: tuščias turinys
+            (response body nesiunčiamas).'
         '400':
           description: Nurodytas neegzistuojantis automobilis arba netinkami duomenys.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorPayload'
+              example: "Nurodytas automobilis neegzistuoja."
         '404':
           description: Įrašas arba tikslinis automobilis nerastas / neprieinamas.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MessageError'
+                $ref: '#/components/schemas/ErrorPayload'
+              example:
+                message: Priežiūros įrašas su ID 31 nerastas.
         '401':
           $ref: '#/components/responses/Unauthorized'
     delete:
@@ -647,18 +704,23 @@ paths:
         - bearerAuth: []
       responses:
         '204':
-          description: Priežiūros įrašas ištrintas; atsakymo turinio nėra.
+          description: 'Priežiūros įrašas ištrintas; atsakymo turinio nėra. Atsakymo pavyzdys: tuščias turinys (response
+            body nesiunčiamas).'
         '404':
           $ref: '#/components/responses/NotFound'
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+      description: 'Užklausos pavyzdys: `DELETE /api/maintenance-records/31`. Reikalinga antraštė `Authorization:
+        Bearer <access-token>`. JSON turinys nesiunčiamas.'
   /api/services:
     get:
       tags: [Services]
       operationId: getServices
       summary: Grąžina paslaugų sąrašą
-      description: Grąžina puslapiuojamas ir pagal pavadinimą bei kainą filtruojamas paslaugas. `User` mato tik su savo automobiliais susijusias paslaugas; `Admin` ir `Mechanic` – visas.
+      description: "Grąžina puslapiuojamas ir pagal pavadinimą bei kainą filtruojamas paslaugas. `User` mato tik
+        su savo automobiliais susijusias paslaugas; `Admin` ir `Mechanic` – visas.\n\nUžklausos pavyzdys: `GET /api/services?page=1&pageSize=10&name=alyvos&minPrice=10&maxPrice=100`.
+        Reikalinga antraštė `Authorization: Bearer <access-token>`."
       security:
         - bearerAuth: []
       parameters:
@@ -699,8 +761,8 @@ paths:
                 totalPages: 1
                 filters:
                   name: alyvos
-                  minPrice: null
-                  maxPrice: null
+                  minPrice:
+                  maxPrice:
                 items:
                   - id: 44
                     maintenanceRecordId: 31
@@ -719,6 +781,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorPayload'
+              example:
+                message: Kainos turi būti neneigiamos, o minPrice negali viršyti maxPrice.
         '401':
           $ref: '#/components/responses/Unauthorized'
     post:
@@ -752,19 +816,23 @@ paths:
                 description: Pakeista variklio alyva
                 price: 65.00
         '400':
-          description: Priežiūros įrašas neegzistuoja arba duomenys netinkami.
+          description: Nurodytas neegzistuojantis priežiūros įrašas arba netinkami duomenys.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorPayload'
+              example: "Nurodytas priežiūros įrašas neegzistuoja."
         '404':
-          description: Priežiūros įrašas neprieinamas šiam naudotojui.
+          description: Nurodytas techninės priežiūros įrašas neprieinamas naudotojui.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MessageError'
+                $ref: '#/components/schemas/ErrorPayload'
+              example: "Techninės priežiūros įrašas nerastas."
         '401':
           $ref: '#/components/responses/Unauthorized'
+      description: Užklausos JSON pavyzdys pateiktas `requestBody` dalyje; sėkmingo atsakymo pavyzdys – 
+        atitinkamo atsako kodo `application/json` dalyje.
   /api/services/{id}:
     parameters:
       - $ref: '#/components/parameters/Id'
@@ -798,14 +866,18 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MessageError'
+                $ref: '#/components/schemas/ErrorPayload'
+              example: "Paslauga su ID 44 nerasta."
         '401':
           $ref: '#/components/responses/Unauthorized'
+      description: 'Užklausos pavyzdys: `GET /api/services/44`. Reikalinga antraštė `Authorization: Bearer <access-token>`.'
     put:
       tags: [Services]
       operationId: updateService
       summary: Atnaujina paslaugos įrašą
-      description: Paslaugą galima susieti tik su priežiūros įrašu, kurį naudotojas turi teisę pasiekti.
+      description: "Paslaugą galima susieti tik su priežiūros įrašu, kurį naudotojas turi teisę pasiekti.\n\nUžklausos
+        JSON pavyzdys pateiktas `requestBody` dalyje; sėkmingo atsakymo pavyzdys – atitinkamo atsako kodo `application/json`
+        dalyje."
       security:
         - bearerAuth: []
       requestBody:
@@ -821,19 +893,23 @@ paths:
               price: 80.00
       responses:
         '204':
-          description: Paslauga atnaujinta; atsakymo turinio nėra.
+          description: 'Paslauga atnaujinta; atsakymo turinio nėra. Atsakymo pavyzdys: tuščias turinys (response
+            body nesiunčiamas).'
         '400':
           description: Nurodytas neegzistuojantis priežiūros įrašas arba netinkami duomenys.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorPayload'
+              example: "Nurodytas priežiūros įrašas neegzistuoja."
         '404':
           description: Paslauga arba tikslinis priežiūros įrašas nerastas / neprieinamas.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MessageError'
+                $ref: '#/components/schemas/ErrorPayload'
+              example:
+                message: Paslauga su ID 44 nerasta.
         '401':
           $ref: '#/components/responses/Unauthorized'
     delete:
@@ -844,16 +920,21 @@ paths:
         - bearerAuth: []
       responses:
         '204':
-          description: Paslauga ištrinta; atsakymo turinio nėra.
+          description: 'Paslauga ištrinta; atsakymo turinio nėra. Atsakymo pavyzdys: tuščias turinys (response body
+            nesiunčiamas).'
         '404':
           description: Paslauga nerasta arba naudotojas neturi prieigos.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MessageError'
+                $ref: '#/components/schemas/ErrorPayload'
+              example:
+                message: Paslauga su ID 44 nerasta.
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+      description: 'Užklausos pavyzdys: `DELETE /api/services/44`. Reikalinga antraštė `Authorization: Bearer <access-token>`.
+        JSON turinys nesiunčiamas.'
 components:
   securitySchemes:
     bearerAuth:
@@ -939,9 +1020,9 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/MessageError'
+            $ref: '#/components/schemas/ErrorPayload'
           example:
-            message: Automobilis su ID 17 nerastas.
+            message: Nurodytas resursas nerastas arba naudotojas neturi prieigos.
   schemas:
     RegisterRequest:
       type: object
@@ -1008,7 +1089,11 @@ components:
             enum: [Admin, Mechanic, User]
     CarWrite:
       type: object
-      required: [make, model, year, licensePlate, mileage]
+      required:
+        - make
+        - model
+        - year
+        - licensePlate
       properties:
         make:
           type: string
@@ -1030,6 +1115,7 @@ components:
         mileage:
           type: integer
           minimum: 0
+          default: 0
     Car:
       type: object
       properties:
@@ -1127,6 +1213,7 @@ components:
           type: integer
           minimum: 0
           maximum: 2000000
+          default: 0
         description:
           type: string
           maxLength: 1000
@@ -1144,6 +1231,7 @@ components:
           type: integer
           minimum: 0
           maximum: 2000000
+          default: 0
         description:
           type: string
           maxLength: 1000
@@ -1236,7 +1324,9 @@ components:
             $ref: '#/components/schemas/MaintenanceRecordWithServices'
     ServiceWrite:
       type: object
-      required: [maintenanceRecordId, name, price]
+      required:
+        - maintenanceRecordId
+        - name
       properties:
         maintenanceRecordId:
           type: integer
@@ -1253,6 +1343,7 @@ components:
           format: double
           minimum: 0
           maximum: 1000000
+          default: 0
     Service:
       type: object
       properties:
@@ -1325,3 +1416,5 @@ components:
         - type: string
         - $ref: '#/components/schemas/MessageError'
         - $ref: '#/components/schemas/ValidationErrors'
+      description: Klaidos atsakymas. Pagal konkretų valdiklio veiksmą API gali grąžinti paprastą JSON eilutę,
+        objektą su message lauku arba validacijos klaidų sąrašą.

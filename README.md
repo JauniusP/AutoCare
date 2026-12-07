@@ -21,6 +21,7 @@ Projektas sukurtas naudojant ASP.NET Core MVC, ASP.NET Core Web API, Entity Fram
 - [HTTP būsenų kodai](#http-būsenų-kodai)
 - [Saugumo aspektai](#saugumo-aspektai)
 - [Tolimesni darbai](#tolimesni-darbai)
+- [Projekto išvados](#projekto-išvados)
 
 ## Technologijos
 
@@ -374,49 +375,51 @@ Refresh Token perduodamas tik `/api/auth/refresh` užklausos JSON turinyje.
 
 API endpointai grąžina JSON duomenis. Išsami API specifikacija pateikta atskirame [OpenAPI faile](api-spec.yaml). Kūrimo aplinkoje API galima peržiūrėti ir testuoti per Swagger UI (`/swagger`).
 
+`api-spec.yaml` aprašo visus 22 API metodus. Kiekvienam metodui nurodyti galimi atsako kodai ir panaudojimo pavyzdžiai: užklausos parametrai arba JSON turinys bei atsakymo struktūra. `204 No Content` atveju atsakymo turinys sąmoningai nepateikiamas, nes toks atsako kodas grąžina tuščią turinį.
+
 ### Autentifikacija – `/api/auth`
 
-| Metodas | Endpointas | Paskirtis | Prieiga |
-|---|---|---|---|
-| `POST` | `/api/auth/register` | Registruoja naudotoją ir išduoda tokenus | Viešas |
-| `POST` | `/api/auth/login` | Patikrina prisijungimo duomenis ir išduoda tokenus | Viešas |
-| `POST` | `/api/auth/refresh` | Atnaujina tokenus ir rotuoja Refresh Token | Viešas, būtinas galiojantis Refresh Token |
-| `POST` | `/api/auth/logout` | Atšaukia naudotojo aktyvias sesijas | Reikalingas Access Token |
-| `GET` | `/api/auth/me` | Grąžina prisijungusio naudotojo informaciją ir vaidmenis | Reikalingas Access Token |
+| Metodas | Endpointas | Paskirtis | Prieiga | Atsako kodai |
+|---|---|---|---|---|
+| `POST` | `/api/auth/register` | Registruoja naudotoją ir išduoda tokenus | Viešas | `201`, `400`, `409`, `500` |
+| `POST` | `/api/auth/login` | Patikrina prisijungimo duomenis ir išduoda tokenus | Viešas | `200`, `400`, `401` |
+| `POST` | `/api/auth/refresh` | Atnaujina tokenus ir rotuoja Refresh Token | Viešas, būtinas galiojantis Refresh Token | `200`, `400`, `401` |
+| `POST` | `/api/auth/logout` | Atšaukia naudotojo aktyvias sesijas | Reikalingas Access Token | `204`, `401` |
+| `GET` | `/api/auth/me` | Grąžina prisijungusio naudotojo informaciją ir vaidmenis | Reikalingas Access Token | `200`, `401` |
 
 ### Automobiliai – `/api/cars`
 
-| Metodas | Endpointas | Paskirtis |
-|---|---|---|
-| `GET` | `/api/cars` | Automobilių sąrašas, filtravimas ir puslapiavimas |
-| `GET` | `/api/cars/{id}` | Vieno automobilio duomenys |
-| `GET` | `/api/cars/{id}/history` | Automobilio techninės priežiūros istorija |
-| `POST` | `/api/cars` | Sukuria automobilį |
-| `PUT` | `/api/cars/{id}` | Atnaujina automobilio duomenis |
-| `DELETE` | `/api/cars/{id}` | Ištrina automobilį |
+| Metodas | Endpointas | Paskirtis | Atsako kodai |
+|---|---|---|---|
+| `GET` | `/api/cars` | Automobilių sąrašas, filtravimas ir puslapiavimas | `200`, `400`, `401` |
+| `GET` | `/api/cars/{id}` | Vieno automobilio duomenys | `200`, `404`, `401` |
+| `GET` | `/api/cars/{id}/history` | Automobilio techninės priežiūros istorija | `200`, `404`, `401` |
+| `POST` | `/api/cars` | Sukuria automobilį | `201`, `400`, `401`, `403` |
+| `PUT` | `/api/cars/{id}` | Atnaujina automobilio duomenis | `204`, `400`, `404`, `401`, `403` |
+| `DELETE` | `/api/cars/{id}` | Ištrina automobilį | `204`, `404`, `401`, `403` |
 
 ### Techninė priežiūra
 
 Endpointai: `/api/cars/{carId}/maintenance-records` ir `/api/maintenance-records`.
 
-| Metodas | Endpointas | Paskirtis |
-|---|---|---|
-| `GET` | `/api/cars/{carId}/maintenance-records` | Konkretaus automobilio priežiūros įrašai, filtravimas ir puslapiavimas |
-| `POST` | `/api/cars/{carId}/maintenance-records` | Sukuria priežiūros įrašą automobiliui |
-| `GET` | `/api/maintenance-records/{id}` | Vieno priežiūros įrašo duomenys |
-| `PUT` | `/api/maintenance-records/{id}` | Atnaujina priežiūros įrašą |
-| `DELETE` | `/api/maintenance-records/{id}` | Ištrina priežiūros įrašą |
-| `GET` | `/api/cars/{carId}/maintenance-records/{recordId}/services` | Grąžina konkretaus priežiūros įrašo paslaugas |
+| Metodas | Endpointas | Paskirtis | Atsako kodai |
+|---|---|---|---|
+| `GET` | `/api/cars/{carId}/maintenance-records` | Konkretaus automobilio priežiūros įrašai, filtravimas ir puslapiavimas | `200`, `400`, `404`, `401` |
+| `POST` | `/api/cars/{carId}/maintenance-records` | Sukuria priežiūros įrašą automobiliui | `201`, `400`, `404`, `401` |
+| `GET` | `/api/maintenance-records/{id}` | Vieno priežiūros įrašo duomenys | `200`, `404`, `401` |
+| `PUT` | `/api/maintenance-records/{id}` | Atnaujina priežiūros įrašą | `204`, `400`, `404`, `401` |
+| `DELETE` | `/api/maintenance-records/{id}` | Ištrina priežiūros įrašą | `204`, `404`, `401` |
+| `GET` | `/api/cars/{carId}/maintenance-records/{recordId}/services` | Grąžina konkretaus priežiūros įrašo paslaugas | `200`, `404`, `401` |
 
 ### Paslaugos – `/api/services`
 
-| Metodas | Endpointas | Paskirtis |
-|---|---|---|
-| `GET` | `/api/services` | Paslaugų sąrašas, filtravimas ir puslapiavimas |
-| `GET` | `/api/services/{id}` | Vienos paslaugos duomenys |
-| `POST` | `/api/services` | Sukuria paslaugą priežiūros įrašui |
-| `PUT` | `/api/services/{id}` | Atnaujina paslaugą |
-| `DELETE` | `/api/services/{id}` | Ištrina paslaugą |
+| Metodas | Endpointas | Paskirtis | Atsako kodai |
+|---|---|---|---|
+| `GET` | `/api/services` | Paslaugų sąrašas, filtravimas ir puslapiavimas | `200`, `400`, `401` |
+| `GET` | `/api/services/{id}` | Vienos paslaugos duomenys | `200`, `404`, `401` |
+| `POST` | `/api/services` | Sukuria paslaugą priežiūros įrašui | `201`, `400`, `404`, `401` |
+| `PUT` | `/api/services/{id}` | Atnaujina paslaugą | `204`, `400`, `404`, `401` |
+| `DELETE` | `/api/services/{id}` | Ištrina paslaugą | `204`, `404`, `401` |
 
 Visiems automobilių, techninės priežiūros ir paslaugų API endpointams būtinas galiojantis Access Token. Prieiga prie susijusių duomenų papildomai tikrinama pagal naudotojo vaidmenį ir automobilio savininką.
 
@@ -594,3 +597,16 @@ Taip pat reikia išbandyti pagrindines frontend funkcijas:
 - Prieiga prie resursų papildomai tikrinama pagal naudotojo vaidmenį ir nuosavybę.
 - API užklausos naudoja HTTPS ir `Authorization: Bearer` antraštę.
 - Kliento pusėje tokenai šiuo metu saugomi `sessionStorage`. Produkcinėje aplinkoje rekomenduojama įvertinti saugesnį tokenų saugojimo sprendimą, pavyzdžiui, HttpOnly, Secure ir SameSite slapukus.
+
+## Projekto išvados
+
+Įgyvendinus AutoCare projektą sukurta automobilių techninės priežiūros ir remonto istorijos valdymo sistema, leidžianti vienoje vietoje registruoti transporto priemones, kaupti jų priežiūros įrašus, fiksuoti atliktas paslaugas ir stebėti išlaidas.
+
+Projektą sudaro ASP.NET Core MVC vartotojo sąsaja ir REST API, veikiantys vienoje ASP.NET Core programoje. Duomenys saugomi PostgreSQL duomenų bazėje, o prieigai prie funkcijų naudojami ASP.NET Core Identity, JWT Access Token ir Refresh Token mechanizmai. Naudotojų vaidmenys ir duomenų nuosavybės tikrinimas leidžia atskirti administratoriaus, mechaniko ir paprasto naudotojo teises.
+
+Sukurta vartotojo sąsaja leidžia atlikti pagrindines automobilių, techninės priežiūros įrašų ir paslaugų valdymo operacijas. Sąsajos langų wireframe eskizai ir atitinkamos realizacijos ekrano nuotraukos pateiktos šiame README, o API metodai, jų atsako kodai ir užklausų bei atsakymų pavyzdžiai aprašyti atskirame `api-spec.yaml` faile.
+
+Sistema publikuota Render platformoje: MVC vartotojo sąsaja ir REST API pasiekiami per tą pačią internetinę programą, o PostgreSQL naudojama kaip atskira duomenų bazės paslauga. Atlikti pagrindinių funkcijų ir vaidmenimis grindžiamos prieigos patikrinimai leidžia įvertinti, kad numatyti pagrindiniai scenarijai veikia.
+
+Projekto metu įgyvendinti pagrindiniai funkciniai reikalavimai, tačiau sistemą galima toliau tobulinti: pridėti el. pašto patvirtinimą, slaptažodžio atkūrimą, dviejų faktorių autentifikaciją, išplėsti automatizuotus testus ir įvertinti saugesnį tokenų saugojimą naršyklėje.
+
