@@ -1,0 +1,80 @@
+digraph AutoCareDeployment {
+  graph [
+    rankdir=LR,
+    bgcolor="#ffffff",
+    pad="0.35",
+    nodesep="0.55",
+    ranksep="0.85",
+    splines=ortho,
+    fontname="DejaVu Sans",
+    fontsize=20,
+    labelloc="t",
+    label="AutoCare sistemos diegimo (UML Deployment) diagrama",
+    compound=true
+  ];
+  node [fontname="DejaVu Sans", fontsize=12, color="#334155", penwidth=1.5];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#475569", penwidth=1.4, arrowsize=0.8];
+
+  subgraph cluster_client {
+    label="Naudotojo aplinka";
+    style="rounded,filled";
+    color="#94a3b8";
+    fillcolor="#f8fafc";
+    fontsize=14;
+    margin=18;
+    browser [shape=box3d, style="filled", fillcolor="#e0f2fe", color="#0284c7", penwidth=1.7,
+      label=<<B>«device»</B><BR/><B>Naudotojo įrenginys</B><BR/><BR/><B>«execution environment»</B><BR/>Interneto naršyklė<BR/><FONT POINT-SIZE="10">HTML, CSS, JavaScript, SVG</FONT>>];
+  }
+
+  subgraph cluster_render {
+    label="Render platforma";
+    style="rounded,filled";
+    color="#64748b";
+    fillcolor="#f1f5f9";
+    fontsize=15;
+    penwidth=1.7;
+    margin=22;
+
+    subgraph cluster_webservice {
+      label="Web Service – AutoCare (Docker konteineris)";
+      style="rounded,filled";
+      color="#0f766e";
+      fillcolor="#ecfdf5";
+      fontsize=13;
+      penwidth=1.5;
+      margin=18;
+
+      app [shape=box3d, style="filled", fillcolor="#ccfbf1", color="#0f766e", penwidth=1.8,
+        label=<<B>«execution environment»</B><BR/><B>.NET 10 / ASP.NET Core</B><BR/><BR/><B>«artifact» AutoCare.dll</B><BR/><BR ALIGN="LEFT"/><FONT POINT-SIZE="11">• MVC + Razor Views</FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="11">• REST API (Controllers)</FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="11">• ASP.NET Core Identity + JWT</FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="11">• Entity Framework Core</FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="11">• wwwroot: CSS, JavaScript, SVG</FONT>>];
+    }
+
+    subgraph cluster_database {
+      label="Atskira valdoma duomenų bazė";
+      style="rounded,filled";
+      color="#a16207";
+      fillcolor="#fffbeb";
+      fontsize=13;
+      penwidth=1.5;
+      margin=18;
+
+      db [shape=cylinder, style="filled", fillcolor="#fef3c7", color="#b45309", penwidth=1.8,
+        label=<<B>«database»</B><BR/><B>Render PostgreSQL</B><BR/><BR/><FONT POINT-SIZE="11">Naudotojai ir vaidmenys</FONT><BR/><FONT POINT-SIZE="11">Automobiliai</FONT><BR/><FONT POINT-SIZE="11">Techninės priežiūros įrašai</FONT><BR/><FONT POINT-SIZE="11">Paslaugos ir Refresh Tokens</FONT>>];
+    }
+  }
+
+  subgraph cluster_source {
+    label="Kodo saugykla";
+    style="rounded,filled";
+    color="#94a3b8";
+    fillcolor="#f8fafc";
+    fontsize=13;
+    margin=16;
+    github [shape=box3d, style="filled", fillcolor="#ede9fe", color="#7c3aed", penwidth=1.6,
+      label=<<B>«artifact»</B><BR/><B>GitHub repozitorija</B><BR/><FONT POINT-SIZE="10">.NET kodas, Dockerfile,</FONT><BR/><FONT POINT-SIZE="10">api-spec.yaml</FONT>>];
+  }
+
+  { rank=same; browser; github; }
+  browser -> app [label="HTTPS\nMVC puslapiai ir JSON API", minlen=2];
+  app -> db [label="EF Core / Npgsql\nPostgreSQL ryšys", minlen=1];
+  github -> app [style=dashed, color="#7c3aed", label="Render diegimas\nDocker atvaizdas", constraint=false];
+}

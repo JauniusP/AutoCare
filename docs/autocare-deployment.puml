@@ -1,0 +1,43 @@
+@startuml
+' AutoCare – UML Deployment diagram
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultTextAlignment center
+skinparam nodeStyle rectangle
+
+node "Naudotojo aplinka" {
+  device "Naudotojo įrenginys" {
+    artifact "Interneto naršyklė\nHTML, CSS, JavaScript, SVG" as browser
+  }
+}
+
+node "Render platforma" {
+  node "Web Service – AutoCare\nDocker konteineris" as webservice {
+    node "ASP.NET Core 10 / .NET 10" as runtime {
+      artifact "AutoCare.dll" as app
+      component "MVC + Razor Views" as mvc
+      component "REST API\nControllers" as api
+      component "ASP.NET Core Identity\nJWT autentifikacija" as identity
+      component "Entity Framework Core" as ef
+      artifact "wwwroot\nCSS, JavaScript, SVG" as static
+    }
+  }
+
+  database "Atskira valdoma duomenų bazė\nRender PostgreSQL" as db {
+    artifact "Naudotojai, vaidmenys, automobiliai,\ntechninės priežiūros įrašai, paslaugos,\nRefresh Tokens" as tables
+  }
+}
+
+node "Kodo saugykla" {
+  artifact "GitHub repozitorija\n.NET kodas, Dockerfile, api-spec.yaml" as source
+}
+
+browser --> webservice : HTTPS\nMVC puslapiai ir JSON API
+webservice --> db : EF Core / Npgsql\nPostgreSQL ryšys
+source ..> webservice : Render diegimas\nDocker atvaizdas
+mvc --> api : Fetch API / JSON
+api --> identity : autentifikavimas ir autorizacija
+api --> ef : duomenų prieiga
+
+@enduml
