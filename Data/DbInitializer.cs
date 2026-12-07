@@ -109,7 +109,7 @@ public static class DbInitializer
 
 (Plate: "MNP456", Date: new DateTime(2026, 2, 10),
     Mileage: 85000, Description: "Periodinė techninė priežiūra"),
-            (Plate: "GHI789", Date: new DateTime(2026, 3, 5), Mileage: 152000, Description: "Pakabos patikra"),
+            (Plate: "STU678", Date: new DateTime(2026, 3, 5), Mileage: 152000, Description: "Pakabos patikra"),
             (Plate: "JMN234", Date: new DateTime(2026, 1, 25), Mileage: 95000, Description: "Variklio alyvos keitimas"),
             (Plate: "JMN234", Date: new DateTime(2026, 5, 12), Mileage: 98000, Description: "Padangų keitimas"),
             (Plate: "JKL321", Date: new DateTime(2026, 2, 18), Mileage: 110000, Description: "Variklio ir transmisijos patikra"),
