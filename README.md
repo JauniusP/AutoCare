@@ -11,6 +11,7 @@ Projektas sukurtas naudojant ASP.NET Core MVC, ASP.NET Core Web API, Entity Fram
 - [Naudotojų vaidmenys](#naudotojų-vaidmenys)
 - [Projekto struktūra](#projekto-struktūra)
 - [Vartotojo sąsaja](#vartotojo-sąsaja)
+  - [Wireframe eskizai ir realizuoti langai](#wireframe-eskizai-ir-realizuoti-langai)
 - [Duomenų bazės modelis](#duomenų-bazės-modelis)
 - [Autentifikacija ir autorizacija](#autentifikacija-ir-autorizacija)
 - [REST API](#rest-api)
@@ -188,8 +189,11 @@ AutoCare/
 │
 ├── docs/
 │   ├── deployment-diagram.png
+│   ├── deployment-diagram.svg
 │   ├── autocare-deployment.puml
-│   └── deployment-diagram.dot
+│   ├── deployment-diagram.dot
+│   ├── screenshots/              # Tikros veikiančios sistemos ekrano nuotraukos
+│   └── wireframes/               # Sąsajos išdėstymo eskizai
 │
 ├── Dockerfile
 ├── .dockerignore
@@ -216,6 +220,70 @@ Frontend realizuotas naudojant ASP.NET Core MVC ir Razor Views. JavaScript `Fetc
 | Automobilio informacija | `/cars/{id}` | Automobilio duomenys ir priežiūros istorija |
 | Priežiūros istorija | `/maintenance` | Techninės priežiūros įrašų CRUD |
 | Paslaugos | `/services` | Atliktų paslaugų CRUD |
+
+### Wireframe eskizai ir realizuoti langai
+
+Toliau pateikti pagrindinių AutoCare langų supaprastinti wireframe eskizai ir juos atitinkantys veikiančios sistemos vaizdai. Wireframe eskizai parodo pagrindinių sąsajos elementų išdėstymą, o ekrano nuotraukose pateikiama jų realizacija.
+
+#### Prisijungimo langas
+
+<table>
+  <tr><th>Wireframe eskizas</th><th>Realizuota sąsaja</th></tr>
+  <tr>
+    <td><img src="docs/wireframes/01-login-wireframe.png" alt="Prisijungimo lango wireframe" width="100%"></td>
+    <td><img src="docs/screenshots/01-login.webp" alt="AutoCare prisijungimo langas" width="100%"></td>
+  </tr>
+</table>
+
+#### Registracijos langas
+
+<table>
+  <tr><th>Wireframe eskizas</th><th>Realizuota sąsaja</th></tr>
+  <tr>
+    <td><img src="docs/wireframes/02-register-wireframe.png" alt="Registracijos lango wireframe" width="100%"></td>
+    <td><img src="docs/screenshots/02-register.webp" alt="AutoCare registracijos langas" width="100%"></td>
+  </tr>
+</table>
+
+#### Pagrindinis valdymo skydelis (Dashboard)
+
+<table>
+  <tr><th>Wireframe eskizas</th><th>Realizuota sąsaja</th></tr>
+  <tr>
+    <td><img src="docs/wireframes/03-dashboard-wireframe.png" alt="Dashboard wireframe" width="100%"></td>
+    <td><img src="docs/screenshots/03-dashboard.webp" alt="AutoCare pagrindinis valdymo skydelis" width="100%"></td>
+  </tr>
+</table>
+
+#### Automobilių sąrašo langas
+
+<table>
+  <tr><th>Wireframe eskizas</th><th>Realizuota sąsaja</th></tr>
+  <tr>
+    <td><img src="docs/wireframes/04-cars-wireframe.png" alt="Automobilių sąrašo wireframe" width="100%"></td>
+    <td><img src="docs/screenshots/04-cars.webp" alt="AutoCare automobilių sąrašas" width="100%"></td>
+  </tr>
+</table>
+
+#### Techninės priežiūros istorijos langas
+
+<table>
+  <tr><th>Wireframe eskizas</th><th>Realizuota sąsaja</th></tr>
+  <tr>
+    <td><img src="docs/wireframes/05-maintenance-wireframe.png" alt="Techninės priežiūros istorijos wireframe" width="100%"></td>
+    <td><img src="docs/screenshots/05-maintenance.webp" alt="AutoCare techninės priežiūros istorija" width="100%"></td>
+  </tr>
+</table>
+
+#### Paslaugų langas
+
+<table>
+  <tr><th>Wireframe eskizas</th><th>Realizuota sąsaja</th></tr>
+  <tr>
+    <td><img src="docs/wireframes/06-services-wireframe.png" alt="Paslaugų lango wireframe" width="100%"></td>
+    <td><img src="docs/screenshots/06-services.webp" alt="AutoCare paslaugų langas" width="100%"></td>
+  </tr>
+</table>
 
 ### Dizainas ir prisitaikymas prie ekranų
 
@@ -470,7 +538,7 @@ Redaguojamas diagramos šaltinis pateiktas failuose `docs/autocare-deployment.pu
 
 Prisijungimo prie duomenų bazės eilutė, JWT pasirašymo raktas ir pradinio administratoriaus prisijungimo duomenys nustatomi Render Web Service aplinkos kintamuosiuose. Slapti duomenys nėra saugomi Git saugykloje. Programa paleidimo metu pritaiko trūkstamas Entity Framework Core migracijas (`Database.MigrateAsync()`) ir vykdo duomenų inicializatorių.
 
-**Viešas svetainės adresas:** įrašyk čia Render Web Service sugeneruotą URL (pvz., `https://<paslaugos-pavadinimas>.onrender.com`).
+**Viešas svetainės adresas:** [https://autocare-4zy5.onrender.com](https://autocare-4zy5.onrender.com).
 
 **Svarbu:** MVC vartotojo sąsaja ir REST API nėra atskiri diegimo vienetai – abi dalys pasiekiamos per tą patį viešą Render adresą.
 
@@ -527,3 +595,17 @@ Taip pat reikia išbandyti pagrindines frontend funkcijas:
 - API užklausos naudoja HTTPS ir `Authorization: Bearer` antraštę.
 - Kliento pusėje tokenai šiuo metu saugomi `sessionStorage`. Produkcinėje aplinkoje rekomenduojama įvertinti saugesnį tokenų saugojimo sprendimą, pavyzdžiui, HttpOnly, Secure ir SameSite slapukus.
 
+## Žinomi ribojimai
+
+- Dviejų faktorių autentifikacija (2FA) neįgyvendinta.
+- El. pašto patvirtinimo ir slaptažodžio atkūrimo funkcijos šiame variante neįgyvendintos.
+- Access Token ir Refresh Token naršyklėje saugomi `sessionStorage`; produkcinėje sistemoje galima įvertinti BFF arba `HttpOnly`, `Secure`, `SameSite` slapukais paremtą sprendimą.
+- MVC ir API šiuo metu diegiami kaip viena ASP.NET Core programa, o ne atskiri servisai.
+
+## Tolimesni darbai
+
+- Įgyvendinti el. pašto patvirtinimą, slaptažodžio atkūrimą ir dviejų faktorių autentifikaciją.
+- Įvertinti saugesnį tokenų saugojimo sprendimą, pavyzdžiui, BFF architektūrą ir `HttpOnly` slapukus.
+- Išplėsti automatizuotus integracinius ir UI testus.
+- Pridėti produkcinės aplinkos stebėseną ir klaidų registravimą.
+- Esant poreikiui, atskirti MVC vartotojo sąsajos ir API diegimą į savarankiškas paslaugas.
