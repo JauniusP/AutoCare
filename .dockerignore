@@ -1,0 +1,12 @@
+
+**/.vs/
+**/bin/
+**/obj/
+.git/
+.vscode/
+**/*.user
+**/*.suo
+**/TestResults/
+appsettings*.json
+.env
+.env.*
