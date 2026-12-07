@@ -1,0 +1,1327 @@
+openapi: 3.0.3
+info:
+  title: AutoCare REST API
+  version: 1.0.0
+  description: |
+    AutoCare automobilių techninės priežiūros ir remonto istorijos valdymo sistemos REST API.
+
+    API naudojamas JSON formatas. Išskyrus registracijos, prisijungimo ir žetono atnaujinimo
+    galinius taškus, užklausoms reikia pateikti JWT Access Token antraštėje
+    `Authorization: Bearer <accessToken>`.
+
+    Prieigos taisyklės:
+    - `Admin` gali pasiekti ir valdyti visus automobilius bei susijusius įrašus.
+    - `Mechanic` gali peržiūrėti visus automobilius, jų priežiūros įrašus ir paslaugas.
+    - `User` gali pasiekti tik savo automobilius ir su jais susijusius įrašus.
+    - Automobilio kūrimo, redagavimo ir trynimo veiksmai leidžiami `Admin` ir `User` vaidmenims;
+      `User` gali keisti tik savo automobilius.
+    - Naujos registracijos metu automatiškai priskiriamas `User` vaidmuo.
+servers:
+  - url: /
+    description: Tas pats hostas, kuriame publikuota AutoCare programa (pvz., Render).
+tags:
+  - name: Authentication
+    description: Registracija, prisijungimas, žetonų atnaujinimas ir naudotojo sesija.
+  - name: Cars
+    description: Automobilių CRUD, paieška, filtravimas ir istorija.
+  - name: Maintenance records
+    description: Automobilių techninės priežiūros ir remonto įrašai.
+  - name: Services
+    description: Techninės priežiūros įrašuose užregistruotos paslaugos.
+paths:
+  /api/auth/register:
+    post:
+      tags: [Authentication]
+      operationId: register
+      summary: Registruoja naują naudotoją
+      description: Sukuria naudotoją, priskiria `User` vaidmenį ir grąžina Access bei Refresh žetonus.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              email: user@example.com
+              password: Example123!
+      responses:
+        '201':
+          description: Naudotojas užregistruotas; grąžinti žetonai.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponse'
+              example:
+                tokenType: Bearer
+                accessToken: <jwt-access-token>
+                accessTokenExpiresAt: '2026-12-07T14:00:00Z'
+                refreshToken: <refresh-token>
+                refreshTokenExpiresAt: '2026-12-14T13:45:00Z'
+        '400':
+          description: Netinkami registracijos duomenys arba slaptažodis neatitinka Identity reikalavimų.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrors'
+              example:
+                errors:
+                  - PasswordTooShort: Password is too short.
+        '409':
+          description: Naudotojas su tokiu el. paštu jau egzistuoja.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+              example:
+                message: Naudotojas su tokiu el. paštu jau egzistuoja.
+        '500':
+          description: Nepavyko priskirti naudotojui vaidmens.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+              example:
+                message: Nepavyko priskirti naudotojo vaidmens.
+  /api/auth/login:
+    post:
+      tags: [Authentication]
+      operationId: login
+      summary: Prisijungia prie sistemos
+      description: Patikrina el. paštą ir slaptažodį. Neteisingi bandymai didina nesėkmingų prisijungimų skaitiklį.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: user@example.com
+              password: Example123!
+      responses:
+        '200':
+          description: Prisijungimas sėkmingas; grąžinti nauji žetonai.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponse'
+              example:
+                tokenType: Bearer
+                accessToken: <jwt-access-token>
+                accessTokenExpiresAt: '2026-12-07T14:00:00Z'
+                refreshToken: <refresh-token>
+                refreshTokenExpiresAt: '2026-12-14T13:45:00Z'
+        '400':
+          description: Netinkamas užklausos formatas arba trūksta privalomų laukų.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+        '401':
+          description: Neteisingi prisijungimo duomenys arba paskyra laikinai užblokuota.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+              example:
+                message: Neteisingas el. paštas arba slaptažodis.
+  /api/auth/refresh:
+    post:
+      tags: [Authentication]
+      operationId: refreshTokens
+      summary: Atnaujina Access ir Refresh žetonus
+      description: Panaudoja galiojantį Refresh Token, jį atšaukia ir išduoda naują Access bei Refresh žetonų porą.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+            example:
+              refreshToken: <refresh-token>
+      responses:
+        '200':
+          description: Žetonai sėkmingai atnaujinti.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponse'
+              example:
+                tokenType: Bearer
+                accessToken: <new-jwt-access-token>
+                accessTokenExpiresAt: '2026-12-07T14:15:00Z'
+                refreshToken: <new-refresh-token>
+                refreshTokenExpiresAt: '2026-12-14T14:00:00Z'
+        '400':
+          description: Netinkamas užklausos formatas arba trūksta Refresh Token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+        '401':
+          description: Refresh Token neteisingas, pasibaigęs arba jau panaudotas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+              example:
+                message: Refresh Token galiojimas pasibaigė. Prisijunkite iš naujo.
+  /api/auth/logout:
+    post:
+      tags: [Authentication]
+      operationId: logout
+      summary: Atsijungia iš sistemos
+      description: Atšaukia naudotojo Refresh Token sesijas ir atnaujina SecurityStamp. Reikalingas galiojantis Access Token.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Atsijungta sėkmingai; atsakymo turinio nėra.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/auth/me:
+    get:
+      tags: [Authentication]
+      operationId: getCurrentUser
+      summary: Grąžina prisijungusio naudotojo informaciją
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Prisijungusio naudotojo duomenys.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+              example:
+                id: 8f29c9ef-0d7b-4c12-a1a8-5ec0b1c9d001
+                email: user@example.com
+                roles: [User]
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/cars:
+    get:
+      tags: [Cars]
+      operationId: getCars
+      summary: Grąžina automobilių sąrašą
+      description: Grąžina puslapiuojamą ir pagal markę bei modelį filtruojamą automobilių sąrašą. `User` mato tik savo automobilius; `Admin` ir `Mechanic` – visus.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: make
+          in: query
+          required: false
+          description: Dalinis gamintojo pavadinimo filtras.
+          schema:
+            type: string
+          example: Toyota
+        - name: model
+          in: query
+          required: false
+          description: Dalinis modelio pavadinimo filtras.
+          schema:
+            type: string
+          example: Corolla
+      responses:
+        '200':
+          description: Automobilių puslapis.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCars'
+              example:
+                page: 1
+                pageSize: 10
+                totalCount: 1
+                totalPages: 1
+                filters:
+                  make: Toyota
+                  model: Corolla
+                items:
+                  - id: 17
+                    make: Toyota
+                    model: Corolla
+                    year: 2017
+                    licensePlate: KLM456
+                    vin: JTDBR32E701234567
+                    mileage: 124000
+                    maintenanceRecords: []
+        '400':
+          description: Netinkamas puslapiavimo parametras.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Cars]
+      operationId: createCar
+      summary: Sukuria automobilį
+      description: Automobilio savininkas nustatomas pagal prisijungusio naudotojo ID. Leidžiama `Admin` ir `User` vaidmenims.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CarWrite'
+            example:
+              make: Toyota
+              model: Corolla
+              year: 2017
+              licensePlate: KLM456
+              vin: JTDBR32E701234567
+              mileage: 124000
+      responses:
+        '201':
+          description: Automobilis sukurtas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Car'
+              example:
+                id: 17
+                make: Toyota
+                model: Corolla
+                year: 2017
+                licensePlate: KLM456
+                vin: JTDBR32E701234567
+                mileage: 124000
+                maintenanceRecords: []
+        '400':
+          description: Netinkami duomenys arba toks valstybinis numeris jau naudojamas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+              example:
+                message: Automobilis su tokiu valstybiniu numeriu jau egzistuoja.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/cars/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Cars]
+      operationId: getCar
+      summary: Grąžina vieną automobilį
+      description: Grąžina automobilio informaciją, priežiūros įrašus ir susijusias paslaugas.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Automobilio duomenys.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Car'
+              example:
+                id: 17
+                make: Toyota
+                model: Corolla
+                year: 2017
+                licensePlate: KLM456
+                vin: JTDBR32E701234567
+                mileage: 124000
+                maintenanceRecords: []
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Cars]
+      operationId: updateCar
+      summary: Atnaujina automobilį
+      description: "`Admin` gali atnaujinti visus automobilius, `User` – tik savo. `Mechanic` šio veiksmo atlikti negali."
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CarWrite'
+            example:
+              make: Toyota
+              model: Corolla
+              year: 2017
+              licensePlate: KLM456
+              vin: JTDBR32E701234567
+              mileage: 125000
+      responses:
+        '204':
+          description: Automobilis atnaujintas; atsakymo turinio nėra.
+        '400':
+          description: Netinkami duomenys arba valstybinis numeris jau naudojamas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    delete:
+      tags: [Cars]
+      operationId: deleteCar
+      summary: Ištrina automobilį
+      description: "`Admin` gali ištrinti visus automobilius, `User` – tik savo. `Mechanic` šio veiksmo atlikti negali. Susiję priežiūros įrašai šalinami pagal kaskadinį ryšį."
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Automobilis ištrintas; atsakymo turinio nėra.
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/cars/{id}/history:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Cars]
+      operationId: getCarHistory
+      summary: Grąžina automobilio techninės priežiūros istoriją
+      description: Grąžina automobilį, jo priežiūros įrašus, atliktas paslaugas ir susijusių API resursų nuorodas.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Automobilio istorija.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarHistory'
+              example:
+                data:
+                  car:
+                    id: 17
+                    make: Toyota
+                    model: Corolla
+                    year: 2017
+                    licensePlate: KLM456
+                    vin: JTDBR32E701234567
+                    mileage: 124000
+                  maintenanceRecords: []
+                links:
+                  self: /api/cars/17
+                  history: /api/cars/17/history
+                  maintenanceRecords: /api/cars/17/maintenance-records
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/cars/{carId}/maintenance-records:
+    parameters:
+      - $ref: '#/components/parameters/CarId'
+    get:
+      tags: [Maintenance records]
+      operationId: getCarMaintenanceRecords
+      summary: Grąžina automobilio priežiūros įrašus
+      description: Grąžina konkretaus automobilio puslapiuojamus priežiūros įrašus. `User` gali pasiekti tik savo automobilį; `Admin` ir `Mechanic` – visus.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: fromDate
+          in: query
+          required: false
+          description: Įrašų datos pradžia (įskaitytinai).
+          schema:
+            type: string
+            format: date-time
+        - name: toDate
+          in: query
+          required: false
+          description: Įrašų datos pabaiga (įskaitytinai pagal datą).
+          schema:
+            type: string
+            format: date-time
+        - name: minMileage
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+        - name: maxMileage
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        '200':
+          description: Automobilio priežiūros įrašų puslapis.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMaintenanceRecords'
+              example:
+                carId: 17
+                page: 1
+                pageSize: 10
+                totalCount: 1
+                totalPages: 1
+                filters:
+                  fromDate: null
+                  toDate: null
+                  minMileage: null
+                  maxMileage: null
+                items:
+                  - id: 31
+                    carId: 17
+                    date: '2026-08-22T10:00:00Z'
+                    mileage: 123000
+                    description: Stabdžių sistemos patikra
+                    services: []
+        '400':
+          description: Netinkami puslapiavimo arba filtravimo parametrai.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+        '404':
+          description: Automobilis nerastas arba naudotojas neturi prieigos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Maintenance records]
+      operationId: createMaintenanceRecord
+      summary: Sukuria automobilio priežiūros įrašą
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceRecordCreate'
+            example:
+              date: '2026-08-22T10:00:00Z'
+              mileage: 123000
+              description: Stabdžių sistemos patikra
+      responses:
+        '201':
+          description: Priežiūros įrašas sukurtas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceRecord'
+              example:
+                id: 31
+                carId: 17
+                date: '2026-08-22T10:00:00Z'
+                mileage: 123000
+                description: Stabdžių sistemos patikra
+        '400':
+          description: Netinkami duomenys arba nenurodyta data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+        '404':
+          description: Automobilis nerastas arba naudotojas neturi prieigos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/cars/{carId}/maintenance-records/{recordId}/services:
+    parameters:
+      - $ref: '#/components/parameters/CarId'
+      - $ref: '#/components/parameters/RecordId'
+    get:
+      tags: [Maintenance records]
+      operationId: getMaintenanceRecordServices
+      summary: Grąžina konkretaus priežiūros įrašo paslaugas
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Priežiūros įrašui priklausančių paslaugų sąrašas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+              example:
+                - id: 44
+                  maintenanceRecordId: 31
+                  name: Stabdžių sistemos priežiūra
+                  description: Patikrintos stabdžių kaladėlės ir diskai
+                  price: 65.00
+        '404':
+          description: Automobilis arba jam priklausantis priežiūros įrašas nerastas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/maintenance-records/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Maintenance records]
+      operationId: getMaintenanceRecord
+      summary: Grąžina vieną priežiūros įrašą
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Priežiūros įrašo duomenys ir susijusios paslaugos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceRecordWithServices'
+              example:
+                id: 31
+                carId: 17
+                date: '2026-08-22T10:00:00Z'
+                mileage: 123000
+                description: Stabdžių sistemos patikra
+                services: []
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Maintenance records]
+      operationId: updateMaintenanceRecord
+      summary: Atnaujina priežiūros įrašą
+      description: Galima perkelti įrašą kitam automobiliui tik tada, jei naudotojas turi prieigą prie to automobilio.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceRecordUpdate'
+            example:
+              carId: 17
+              date: '2026-08-22'
+              mileage: 123500
+              description: Pakartotinė stabdžių sistemos patikra
+      responses:
+        '204':
+          description: Priežiūros įrašas atnaujintas; atsakymo turinio nėra.
+        '400':
+          description: Nurodytas neegzistuojantis automobilis arba netinkami duomenys.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+        '404':
+          description: Įrašas arba tikslinis automobilis nerastas / neprieinamas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Maintenance records]
+      operationId: deleteMaintenanceRecord
+      summary: Ištrina priežiūros įrašą
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Priežiūros įrašas ištrintas; atsakymo turinio nėra.
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/services:
+    get:
+      tags: [Services]
+      operationId: getServices
+      summary: Grąžina paslaugų sąrašą
+      description: Grąžina puslapiuojamas ir pagal pavadinimą bei kainą filtruojamas paslaugas. `User` mato tik su savo automobiliais susijusias paslaugas; `Admin` ir `Mechanic` – visas.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: name
+          in: query
+          required: false
+          description: Dalinis paslaugos pavadinimo filtras.
+          schema:
+            type: string
+          example: alyvos
+        - name: minPrice
+          in: query
+          required: false
+          schema:
+            type: number
+            format: double
+            minimum: 0
+        - name: maxPrice
+          in: query
+          required: false
+          schema:
+            type: number
+            format: double
+            minimum: 0
+      responses:
+        '200':
+          description: Paslaugų puslapis.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedServices'
+              example:
+                page: 1
+                pageSize: 10
+                totalCount: 1
+                totalPages: 1
+                filters:
+                  name: alyvos
+                  minPrice: null
+                  maxPrice: null
+                items:
+                  - id: 44
+                    maintenanceRecordId: 31
+                    name: Variklio alyvos keitimas
+                    description: Pakeista variklio alyva
+                    price: 65.00
+                    maintenanceRecord:
+                      id: 31
+                      carId: 17
+                      date: '2026-08-22T10:00:00Z'
+                      mileage: 123000
+                      description: Stabdžių sistemos patikra
+        '400':
+          description: Netinkami puslapiavimo arba kainos filtro parametrai.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Services]
+      operationId: createService
+      summary: Sukuria atliktos paslaugos įrašą
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceWrite'
+            example:
+              maintenanceRecordId: 31
+              name: Variklio alyvos keitimas
+              description: Pakeista variklio alyva
+              price: 65.00
+      responses:
+        '201':
+          description: Paslaugos įrašas sukurtas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+              example:
+                id: 44
+                maintenanceRecordId: 31
+                name: Variklio alyvos keitimas
+                description: Pakeista variklio alyva
+                price: 65.00
+        '400':
+          description: Priežiūros įrašas neegzistuoja arba duomenys netinkami.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+        '404':
+          description: Priežiūros įrašas neprieinamas šiam naudotojui.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/services/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Services]
+      operationId: getService
+      summary: Grąžina vieną paslaugą
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Paslaugos duomenys ir susijusio priežiūros įrašo santrauka.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceWithRecord'
+              example:
+                id: 44
+                maintenanceRecordId: 31
+                name: Variklio alyvos keitimas
+                description: Pakeista variklio alyva
+                price: 65.00
+                maintenanceRecord:
+                  id: 31
+                  carId: 17
+                  date: '2026-08-22T10:00:00Z'
+                  mileage: 123000
+                  description: Stabdžių sistemos patikra
+        '404':
+          description: Paslauga nerasta arba naudotojas neturi prieigos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Services]
+      operationId: updateService
+      summary: Atnaujina paslaugos įrašą
+      description: Paslaugą galima susieti tik su priežiūros įrašu, kurį naudotojas turi teisę pasiekti.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceWrite'
+            example:
+              maintenanceRecordId: 31
+              name: Variklio alyvos ir filtro keitimas
+              description: Pakeista alyva ir filtras
+              price: 80.00
+      responses:
+        '204':
+          description: Paslauga atnaujinta; atsakymo turinio nėra.
+        '400':
+          description: Nurodytas neegzistuojantis priežiūros įrašas arba netinkami duomenys.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorPayload'
+        '404':
+          description: Paslauga arba tikslinis priežiūros įrašas nerastas / neprieinamas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Services]
+      operationId: deleteService
+      summary: Ištrina paslaugos įrašą
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Paslauga ištrinta; atsakymo turinio nėra.
+        '404':
+          description: Paslauga nerasta arba naudotojas neturi prieigos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Į `Authorization` antraštę įrašykite `Bearer <accessToken>`.
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Resurso identifikatorius.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+      example: 17
+    CarId:
+      name: carId
+      in: path
+      required: true
+      description: Automobilio identifikatorius.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+      example: 17
+    RecordId:
+      name: recordId
+      in: path
+      required: true
+      description: Techninės priežiūros įrašo identifikatorius.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+      example: 31
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Puslapio numeris, pradedant nuo 1.
+      schema:
+        type: integer
+        default: 1
+        minimum: 1
+      example: 1
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      description: Įrašų skaičius puslapyje (1–100).
+      schema:
+        type: integer
+        default: 10
+        minimum: 1
+        maximum: 100
+      example: 10
+  responses:
+    Unauthorized:
+      description: Nepateiktas arba netinkamas Access Token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MessageError'
+          example:
+            status: 401
+            error: unauthorized
+            message: Norint pasiekti šį resursą reikia prisijungti arba pateikti galiojantį JWT tokeną.
+    Forbidden:
+      description: Naudotojas autentifikuotas, tačiau neturi reikiamo vaidmens.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MessageError'
+          example:
+            status: 403
+            error: forbidden
+            message: Neturite pakankamai teisių atlikti šio veiksmo.
+    NotFound:
+      description: Nurodytas resursas nerastas arba naudotojas neturi prieigos.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MessageError'
+          example:
+            message: Automobilis su ID 17 nerastas.
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          example: Example123!
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          writeOnly: true
+    RefreshTokenRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+          description: Refresh Token, gautas registracijos arba prisijungimo metu.
+    AuthTokenResponse:
+      type: object
+      required: [tokenType, accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt]
+      properties:
+        tokenType:
+          type: string
+          example: Bearer
+        accessToken:
+          type: string
+          description: JWT Access Token.
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+          description: Atsitiktinis Refresh Token; serveris saugo jo maišą.
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+    CurrentUser:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [Admin, Mechanic, User]
+    CarWrite:
+      type: object
+      required: [make, model, year, licensePlate, mileage]
+      properties:
+        make:
+          type: string
+          maxLength: 60
+        model:
+          type: string
+          maxLength: 60
+        year:
+          type: integer
+          minimum: 1886
+          maximum: 2100
+        licensePlate:
+          type: string
+          maxLength: 16
+        vin:
+          type: string
+          nullable: true
+          maxLength: 17
+        mileage:
+          type: integer
+          minimum: 0
+    Car:
+      type: object
+      properties:
+        id:
+          type: integer
+        make:
+          type: string
+        model:
+          type: string
+        year:
+          type: integer
+        licensePlate:
+          type: string
+        vin:
+          type: string
+          nullable: true
+        mileage:
+          type: integer
+        maintenanceRecords:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaintenanceRecordWithServices'
+    PaginatedCars:
+      type: object
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalCount:
+          type: integer
+        totalPages:
+          type: integer
+        filters:
+          type: object
+          properties:
+            make:
+              type: string
+              nullable: true
+            model:
+              type: string
+              nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Car'
+    CarHistory:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            car:
+              $ref: '#/components/schemas/CarSummary'
+            maintenanceRecords:
+              type: array
+              items:
+                $ref: '#/components/schemas/MaintenanceRecordHistoryItem'
+        links:
+          type: object
+          properties:
+            self:
+              type: string
+            history:
+              type: string
+            maintenanceRecords:
+              type: string
+    CarSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        make:
+          type: string
+        model:
+          type: string
+        year:
+          type: integer
+        licensePlate:
+          type: string
+        vin:
+          type: string
+          nullable: true
+        mileage:
+          type: integer
+    MaintenanceRecordCreate:
+      type: object
+      required: [date, description]
+      properties:
+        date:
+          type: string
+          format: date-time
+          description: Priežiūros data. DTO leidžia tik datą arba datą su laiku.
+        mileage:
+          type: integer
+          minimum: 0
+          maximum: 2000000
+        description:
+          type: string
+          maxLength: 1000
+    MaintenanceRecordUpdate:
+      type: object
+      required: [carId, date, description]
+      properties:
+        carId:
+          type: integer
+          minimum: 1
+        date:
+          type: string
+          format: date
+        mileage:
+          type: integer
+          minimum: 0
+          maximum: 2000000
+        description:
+          type: string
+          maxLength: 1000
+    MaintenanceRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        carId:
+          type: integer
+        date:
+          type: string
+          format: date-time
+        mileage:
+          type: integer
+        description:
+          type: string
+    MaintenanceRecordWithServices:
+      allOf:
+        - $ref: '#/components/schemas/MaintenanceRecord'
+        - type: object
+          properties:
+            services:
+              type: array
+              items:
+                $ref: '#/components/schemas/Service'
+    MaintenanceRecordHistoryItem:
+      allOf:
+        - $ref: '#/components/schemas/MaintenanceRecord'
+        - type: object
+          properties:
+            services:
+              type: array
+              items:
+                $ref: '#/components/schemas/Service'
+            links:
+              type: object
+              properties:
+                self:
+                  type: string
+                services:
+                  type: string
+    MaintenanceRecordSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        carId:
+          type: integer
+        date:
+          type: string
+          format: date-time
+        mileage:
+          type: integer
+        description:
+          type: string
+    PaginatedMaintenanceRecords:
+      type: object
+      properties:
+        carId:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalCount:
+          type: integer
+        totalPages:
+          type: integer
+        filters:
+          type: object
+          properties:
+            fromDate:
+              type: string
+              format: date-time
+              nullable: true
+            toDate:
+              type: string
+              format: date-time
+              nullable: true
+            minMileage:
+              type: integer
+              nullable: true
+            maxMileage:
+              type: integer
+              nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaintenanceRecordWithServices'
+    ServiceWrite:
+      type: object
+      required: [maintenanceRecordId, name, price]
+      properties:
+        maintenanceRecordId:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+          maxLength: 500
+        price:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1000000
+    Service:
+      type: object
+      properties:
+        id:
+          type: integer
+        maintenanceRecordId:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        price:
+          type: number
+          format: double
+    ServiceWithRecord:
+      allOf:
+        - $ref: '#/components/schemas/Service'
+        - type: object
+          properties:
+            maintenanceRecord:
+              allOf:
+                - $ref: '#/components/schemas/MaintenanceRecordSummary'
+              nullable: true
+    PaginatedServices:
+      type: object
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalCount:
+          type: integer
+        totalPages:
+          type: integer
+        filters:
+          type: object
+          properties:
+            name:
+              type: string
+              nullable: true
+            minPrice:
+              type: number
+              nullable: true
+            maxPrice:
+              type: number
+              nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceWithRecord'
+    MessageError:
+      type: object
+      properties:
+        message:
+          type: string
+        status:
+          type: integer
+        error:
+          type: string
+    ValidationErrors:
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            type: string
+    ErrorPayload:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/MessageError'
+        - $ref: '#/components/schemas/ValidationErrors'
