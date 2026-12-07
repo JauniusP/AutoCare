@@ -186,6 +186,11 @@ AutoCare/
 │
 ├── Migrations/
 │
+├── docs/
+│   ├── deployment-diagram.png
+│   ├── autocare-deployment.puml
+│   └── deployment-diagram.dot
+│
 ├── Dockerfile
 ├── .dockerignore
 ├── api-spec.yaml
@@ -450,9 +455,16 @@ Projektas publikuotas **Render** platformoje. ASP.NET Core MVC vartotojo sąsaja
 
 ### Diegimo architektūra
 
-- **Render Web Service** – Docker konteineris, kuriame vykdoma ASP.NET Core programa. Jis aptarnauja Razor Views puslapius ir REST API endpointus.
-- **Dockerfile** – saugyklos šakniniame kataloge esantis failas, pagal kurį Render sukuria programos Docker atvaizdą.
-- **Render PostgreSQL** – atskira valdoma PostgreSQL duomenų bazė, kurioje saugomi naudotojai, automobiliai, techninės priežiūros įrašai, paslaugos ir Refresh Token duomenys.
+![AutoCare sistemos diegimo UML diagrama](docs/deployment-diagram.png)
+
+_Pav. 1. AutoCare sistemos diegimo (UML Deployment) diagrama._
+
+- **Naudotojo įrenginys** – interneto naršyklėje atidaroma AutoCare sistema. Naršyklė HTTPS protokolu pasiekia MVC puslapius ir REST API.
+- **Render Web Service** – atskirame Docker konteineryje veikianti viena ASP.NET Core 10 programa (`AutoCare.dll`). Joje kartu realizuoti MVC + Razor Views ir REST API valdikliai, taip pat autentifikacija ir autorizacija naudojant ASP.NET Core Identity bei JWT.
+- **Render PostgreSQL** – atskira valdoma PostgreSQL duomenų bazė. ASP.NET Core programa ją pasiekia per Entity Framework Core ir Npgsql. Duomenų bazėje saugomi naudotojai, vaidmenys, automobiliai, techninės priežiūros įrašai, paslaugos ir Refresh Token duomenys.
+- **GitHub repozitorija** – saugomas programos išeities kodas, `Dockerfile` ir `api-spec.yaml`. Render naudoja repozitoriją programos atvaizdui sukurti ir diegti.
+
+Redaguojamas diagramos šaltinis pateiktas failuose `docs/autocare-deployment.puml` (PlantUML) ir `docs/deployment-diagram.dot` (Graphviz).
 
 ### Produkcinės aplinkos konfigūracija
 
@@ -514,5 +526,4 @@ Taip pat reikia išbandyti pagrindines frontend funkcijas:
 - Prieiga prie resursų papildomai tikrinama pagal naudotojo vaidmenį ir nuosavybę.
 - API užklausos naudoja HTTPS ir `Authorization: Bearer` antraštę.
 - Kliento pusėje tokenai šiuo metu saugomi `sessionStorage`. Produkcinėje aplinkoje rekomenduojama įvertinti saugesnį tokenų saugojimo sprendimą, pavyzdžiui, HttpOnly, Secure ir SameSite slapukus.
-
 
